@@ -94,3 +94,18 @@ nav button{line-height:1.15;align-content:start;overflow-wrap:anywhere}
   .diary-detail #detail-fields dd{margin-bottom:6px}
   #detail-map{padding:7px}
 }
+.header-actions{display:flex;align-items:center;gap:8px}
+.header-actions .secondary{min-height:44px}
+nav button[data-section=Freunde]{position:relative}
+#friend-badge{position:absolute;top:7px;right:11px;width:22px;height:22px;display:grid;place-items:center;background:var(--main);color:white;border-radius:50%;font-weight:800}
+.social-form,.social-form label{display:grid;gap:7px}
+.social-form{clear:both;gap:12px;margin:12px 0}
+.social-form label{font-weight:650}
+.social-form p,.social-form .plan-actions{margin:0}
+.social-form button{justify-self:start}
+#account-dialog,#friends-dialog{max-width:min(500px,100% - 24px)}
+#friends-content{clear:both;padding-top:8px}
+#friends-status:empty,#account-status:empty{display:none}
+.social-list{list-style:none;padding:0;display:grid;gap:8px}
+.social-list li,#friend-search-result:not(:empty){padding:10px;border:1px solid #0003;border-radius:10px;background:white;overflow-wrap:anywhere}
+.social-list .plan-actions,#friend-search-result .plan-actions{margin-top:8px}

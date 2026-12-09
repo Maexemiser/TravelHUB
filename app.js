@@ -48,9 +48,7 @@ const icons = [
   'M11 8a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0ZM2 20v-2a5 5 0 0 1 5-5h1a5 5 0 0 1 5 5v2m3-15a3.5 3.5 0 0 1 0 7m0 1a5 5 0 0 1 6 5v2',
   'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8h2m4 0h2'
 ];
-const copy = {
-  Freunde: 'Hier ist Platz für deine Reisebegleitungen.'
-};
+const copy = {};
 document.querySelectorAll('nav button').forEach((button, index) => {
   const svg = document.createElementNS(svgns, 'svg');
   svg.setAttribute('viewBox','0 0 24 24');
@@ -65,6 +63,10 @@ document.querySelectorAll('nav button').forEach((button, index) => {
   button.firstElementChild.replaceChildren(svg);
   button.onclick = () => {
     const section = button.dataset.section;
+    if (section === 'Freunde') {
+      button.dispatchEvent(new CustomEvent('travelhub:friends'));
+      return;
+    }
     if (section === 'Planen') {
       showPlan();
       select('planner').showModal();

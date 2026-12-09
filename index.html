@@ -14,12 +14,14 @@
 <script src="app.js" defer></script>
 <script src="country-map.js" defer></script>
 <script src="planner.js" defer></script>
+<script src="supabase-client.js" defer></script>
+<script type="module" src="social.js"></script>
 <title>TravelHUB</title>
 </head>
 <body>
 <header><div class="shell bar">
 <a class="brand" href="#" aria-label="TravelHUB, Startseite"><img src="icon.png" alt="" width="44" height="44">Travel<span>HUB</span></a>
-<button id="themes" class="theme-button" aria-label="Farblayout auswählen" title="Farblayout"><span class="swatch"></span></button>
+<div class="header-actions"><button type="button" class="secondary" id="account-button">Account</button><button id="themes" class="theme-button" aria-label="Farblayout auswählen" title="Farblayout"><span class="swatch"></span></button></div>
 </div></header>
 <main class="shell">
 <section class="intro"><p>Meine Reise-Bucketlist</p><h1>Die Welt entdecken.</h1></section>
@@ -31,7 +33,7 @@
 <nav aria-label="Reisebereiche">
 <button data-section="Tagebuch"><i aria-hidden="true"></i>Tagebuch</button>
 <button data-section="Geplante Aktivitäten"><i aria-hidden="true">◇</i>Geplante Aktivitäten</button>
-<button data-section="Freunde"><i aria-hidden="true">♧</i>Freunde</button>
+<button data-section="Freunde"><i aria-hidden="true">♧</i>Freunde<span id="friend-badge" aria-hidden="true" hidden>!</span></button>
 <button data-section="Planen"><i aria-hidden="true">▦</i>Planen</button>
 </nav>
 </main>
@@ -76,6 +78,40 @@
 <div class="plan-actions">
 <button type="button" class="primary" id="accept-area" disabled>Übernehmen</button>
 <button type="button" class="secondary" id="clear-area" disabled>Markierung entfernen</button>
+</div>
+</dialog>
+<dialog id="account-dialog" aria-labelledby="account-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="account-title">Account</h2>
+<p id="account-status" role="status"></p>
+<form id="auth-form" class="social-form" hidden>
+<label>E-Mail<input type="email" name="email" autocomplete="email" required></label>
+<label>Passwort<input type="password" name="password" autocomplete="current-password" required></label>
+<div class="plan-actions"><button type="submit" class="primary" value="login">Anmelden</button><button type="button" class="secondary" id="toggle-signup">Konto erstellen</button></div>
+</form>
+<form id="profile-form" class="social-form" hidden>
+<label>Benutzername<input name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required aria-describedby="username-help"></label>
+<p id="username-help">3 bis 24 Buchstaben, Ziffern oder Unterstriche.</p>
+<button type="submit" class="primary">Benutzername speichern</button>
+</form>
+<p id="account-name" hidden></p>
+<button type="button" id="sign-out" class="secondary" hidden>Abmelden</button>
+</dialog>
+<dialog id="friends-dialog" aria-labelledby="friends-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="friends-title">Freunde</h2>
+<p id="friends-status" role="status"></p>
+<button type="button" class="secondary" id="friends-account" hidden>Zum Account</button>
+<div id="friends-content" hidden>
+<button type="button" class="primary" id="add-friend">Freund hinzufügen</button>
+<form id="friend-search" class="social-form" hidden>
+<label>Benutzername<input name="username" type="search" autocapitalize="off" autocomplete="off" maxlength="24" required></label>
+<button type="submit" class="secondary">Suchen</button>
+<div id="friend-search-result" aria-live="polite"></div>
+</form>
+<section id="incoming-section" hidden><h3>Eingehende Anfragen</h3><ul id="incoming-list" class="social-list"></ul></section>
+<section><h3>Deine Freunde</h3><p id="friends-empty">Du hast noch keine Freunde hinzugefügt.</p><ul id="friends-list" class="social-list"></ul></section>
+<section id="outgoing-section" hidden><h3>Gesendete Anfragen</h3><ul id="outgoing-list" class="social-list"></ul></section>
 </div>
 </dialog>
 </body></html>
