@@ -1,0 +1,128 @@
+function createCountryMap(country, aspect) {
+  const path = countryPaths.get(country);
+  const world = select('map').querySelector('svg');
+  if (!path || !world) return;
+  const svg = world.cloneNode(true);
+  for (const selected of svg.querySelectorAll('.selected')) selected.classList.remove('selected');
+  const focus = path.cloneNode(true);
+  focus.classList.add('selected');
+  svg.append(focus);
+
+  // Use the largest continuous part for framing countries split by the date line.
+  const parts = path.getAttribute('d').slice(1).split('M').map(part => {
+    const points = part.replace(/Z$/, '').split('L').map(point => point.split(',').map(Number));
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  });
+  const box = parts.reduce((largest, part) => part.width * part.height > largest.width * largest.height ? part : largest);
+  const width = Math.max(box.width * 1.24, box.height * aspect * 1.24, 16);
+  const height = width / aspect;
+  const centerX = Math.max(width / 2, Math.min(1000 - width / 2, box.x + box.width / 2));
+  svg.setAttribute('viewBox', [centerX - width / 2, box.y + box.height / 2 - height / 2, width, height].join(' '));
+  const rect = document.createElementNS(svgns, 'rect');
+  rect.classList.add('map-marking');
+  svg.append(rect);
+  return {svg, focus, rect};
+}
+
+function drawMarking(rect, area) {
+  rect.style.display = area ? '' : 'none';
+  if (!area) return;
+  for (const key of ['x', 'y', 'width', 'height']) rect.setAttribute(key, area[key]);
+}
+
+function showDiaryMap(activity) {
+  const figure = select('detail-map');
+  figure.replaceChildren();
+  select('activity-detail').classList.toggle('diary-detail', activity.completed);
+  const map = activity.completed && createCountryMap(activity.country, 1);
+  figure.hidden = !map;
+  if (!map) return;
+  const caption = document.createElement('figcaption');
+  caption.textContent = countryNames.get(activity.country);
+  drawMarking(map.rect, activity.area);
+  figure.append(map.svg, caption);
+}
+
+function openAreaPicker(country, place, existing, save) {
+  const map = createCountryMap(country, 1.55);
+  if (!map) return;
+  const {svg, focus, rect} = map;
+  const dialog = select('area-picker');
+  const accept = select('accept-area');
+  const clear = select('clear-area');
+  const countryName = countryNames.get(country);
+  let area = existing?.country === country ? existing : undefined;
+  let start;
+  let pointer;
+  let candidate;
+  let changed = false;
+
+  select('area-title').textContent = place ? place + ' · ' + countryName : 'Bereich in ' + countryName + ' markieren';
+  select('area-map').replaceChildren(svg);
+
+  function update() {
+    drawMarking(rect, candidate || area);
+    accept.disabled = !area && !changed;
+    clear.disabled = !area;
+  }
+
+  function position(event) {
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const bounds = svg.viewBox.baseVal;
+    return {
+      x: Math.max(bounds.x, Math.min(bounds.x + bounds.width, point.x)),
+      y: Math.max(bounds.y, Math.min(bounds.y + bounds.height, point.y))
+    };
+  }
+
+  svg.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || pointer !== undefined) return;
+    const point = position(event);
+    if (!focus.isPointInFill(new DOMPoint(point.x, point.y))) return;
+    start = point;
+    pointer = event.pointerId;
+    svg.setPointerCapture(pointer);
+  });
+  svg.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointer) return;
+    const end = position(event);
+    candidate = {
+      country,
+      x: Math.min(start.x, end.x),
+      y: Math.min(start.y, end.y),
+      width: Math.abs(start.x - end.x),
+      height: Math.abs(start.y - end.y)
+    };
+    update();
+  });
+  svg.addEventListener('pointerup', event => {
+    if (event.pointerId !== pointer) return;
+    if (candidate?.width > 0 && candidate.height > 0) {
+      area = candidate;
+      changed = true;
+    }
+    candidate = undefined;
+    pointer = undefined;
+    update();
+  });
+  svg.addEventListener('lostpointercapture', () => {
+    candidate = undefined;
+    pointer = undefined;
+    update();
+  });
+  clear.onclick = () => {
+    area = undefined;
+    changed = true;
+    update();
+  };
+  accept.onclick = () => {
+    save(area);
+    dialog.close();
+  };
+  update();
+  dialog.showModal();
+}
