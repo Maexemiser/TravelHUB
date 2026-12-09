@@ -149,6 +149,7 @@ async function createMap() {
       path.classList.add('selected');
       select('country').textContent = name;
       select('country-picker').setAttribute('aria-label', name + ' ausgewählt. Land suchen');
+      openCountryActivities(id);
     };
     path.onclick = activate;
     svg.append(path);
@@ -157,8 +158,8 @@ async function createMap() {
     const button = document.createElement('button');
     button.textContent = name;
     button.onclick = () => {
-      activate();
       select('countries').close();
+      activate();
     };
     land.push({id, name, button, search: searchKey(name + ' ' + english)});
   }

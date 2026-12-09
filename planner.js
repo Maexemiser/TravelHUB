@@ -316,17 +316,16 @@ planner.addEventListener('submit', event => {
   }
 });
 
-detail.addEventListener('cancel', event => {
+function closeActivity(event) {
   event.preventDefault();
   detail.close();
-  showActivityList(openedActivity.completed ? diaryTab : plannedTab);
-});
+  if (!select('country-activities').open) {
+    showActivityList(openedActivity.completed ? diaryTab : plannedTab);
+  }
+}
 
-detail.querySelector('form').addEventListener('submit', event => {
-  event.preventDefault();
-  detail.close();
-  showActivityList(openedActivity.completed ? diaryTab : plannedTab);
-});
+detail.addEventListener('cancel', closeActivity);
+detail.querySelector('form').addEventListener('submit', closeActivity);
 
 select('edit-activity').onclick = () => {
   detail.close();

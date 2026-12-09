@@ -1,0 +1,101 @@
+const countryActivitiesDialog = select('country-activities');
+
+function activityPoint(activity) {
+  const area = activity.area;
+  if (area?.country !== activity.country) return;
+  if (![area.x, area.y, area.width, area.height].every(Number.isFinite)) return;
+  return {x:area.x + area.width / 2, y:area.y + area.height / 2};
+}
+
+function groupActivityPoints(entries, viewWidth) {
+  const groups = [];
+  const radius = Math.min(viewWidth * .065, 4);
+  for (const {point, activity} of entries) {
+    const group = groups.find(({anchor}) => Math.hypot(anchor.x - point.x, anchor.y - point.y) <= radius);
+    if (group) group.activities.push(activity);
+    else groups.push({anchor:point, activities:[activity]});
+  }
+  return groups;
+}
+
+function renderCountryActivityList(list, entries) {
+  list.replaceChildren();
+  for (const activity of entries) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'plan-entry';
+    const name = document.createElement('strong');
+    name.textContent = activity.name;
+    const type = document.createElement('span');
+    type.textContent = activity.type;
+    button.append(name, type);
+    button.onclick = () => showActivity(activity);
+    item.append(button);
+    list.append(item);
+  }
+}
+
+function openCountryActivities(country) {
+  const mapContainer = select('country-activity-map');
+  const status = select('country-activity-status');
+  const pinSection = select('pin-activities');
+  const pinTitle = select('pin-activities-title');
+  const unmarkedSection = select('unmarked-activities');
+  select('country-activities-title').textContent = countryNames.get(country);
+  mapContainer.replaceChildren();
+  status.textContent = '';
+  pinSection.hidden = true;
+  unmarkedSection.hidden = true;
+  let marked = [];
+  const unmarked = [];
+  try {
+    const entries = readActivities().filter(activity => activity.completed && activity.country === country);
+    marked = entries.flatMap(activity => {
+      const point = activityPoint(activity);
+      if (point) return [{point, activity}];
+      unmarked.push(activity);
+      return [];
+    });
+    if (!entries.length) status.textContent = 'Für dieses Land sind noch keine erfüllten Aktivitäten gespeichert.';
+  } catch {
+    status.textContent = 'Die Aktivitäten konnten nicht geladen werden.';
+  }
+  const map = createCountryMap(country, 1.55, marked.map(({point}) => point));
+  if (map) {
+    drawMarking(map.rect);
+    mapContainer.append(map.svg);
+    const view = map.svg.viewBox.baseVal;
+    const pins = [];
+    for (const {anchor, activities} of groupActivityPoints(marked, view.width)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'activity-pin';
+      const count = activities.length;
+      const label = count === 1 ? 'Aktivität anzeigen: ' + activities[0].name : count + ' Aktivitäten an diesem Ort anzeigen';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-controls', 'pin-activities');
+      button.setAttribute('aria-expanded', 'false');
+      button.style.left = (anchor.x - view.x) / view.width * 100 + '%';
+      button.style.top = (anchor.y - view.y) / view.height * 100 + '%';
+      const badge = document.createElement('span');
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = count > 1 ? count : '•';
+      button.append(badge);
+      button.onclick = () => {
+        for (const pin of pins) pin.setAttribute('aria-expanded', String(pin === button));
+        pinTitle.textContent = count === 1 ? 'Aktivität an diesem Ort' : count + ' Aktivitäten an diesem Ort';
+        renderCountryActivityList(select('pin-activity-list'), activities);
+        pinSection.hidden = false;
+        pinTitle.focus();
+      };
+      pins.push(button);
+      mapContainer.append(button);
+    }
+  } else {
+    unmarked.push(...marked.map(({activity}) => activity));
+  }
+  renderCountryActivityList(select('unmarked-activity-list'), unmarked);
+  unmarkedSection.hidden = !unmarked.length;
+  if (!countryActivitiesDialog.open) countryActivitiesDialog.showModal();
+}

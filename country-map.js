@@ -1,4 +1,4 @@
-function createCountryMap(country, aspect) {
+function createCountryMap(country, aspect, activityPoints = []) {
   const path = countryPaths.get(country);
   const world = select('map').querySelector('svg');
   if (!path || !world) return;
@@ -21,7 +21,14 @@ function createCountryMap(country, aspect) {
   const width = Math.max(box.width * 1.24, box.height * aspect * 1.24, 16);
   const height = width / aspect;
   const centerX = Math.max(width / 2, Math.min(1000 - width / 2, box.x + box.width / 2));
-  svg.setAttribute('viewBox', [centerX - width / 2, box.y + box.height / 2 - height / 2, width, height].join(' '));
+  const centerY = box.y + box.height / 2;
+  const left = Math.min(centerX - width / 2, ...activityPoints.map(point => point.x - width * .09));
+  const right = Math.max(centerX + width / 2, ...activityPoints.map(point => point.x + width * .09));
+  const top = Math.min(centerY - height / 2, ...activityPoints.map(point => point.y - height * .23));
+  const bottom = Math.max(centerY + height / 2, ...activityPoints.map(point => point.y + height * .09));
+  const framedWidth = Math.max(right - left, (bottom - top) * aspect);
+  const framedHeight = framedWidth / aspect;
+  svg.setAttribute('viewBox', [(left + right - framedWidth) / 2, (top + bottom - framedHeight) / 2, framedWidth, framedHeight].join(' '));
   const rect = document.createElementNS(svgns, 'rect');
   rect.classList.add('map-marking');
   svg.append(rect);

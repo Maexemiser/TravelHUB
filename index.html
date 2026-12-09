@@ -9,11 +9,12 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="map-geometry.js" defer></script>
-<script src="app.js?v=2" defer></script>
-<script src="country-map.js" defer></script>
-<script src="planner.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
+<script src="country-map.js?v=4" defer></script>
+<script src="planner.js?v=4" defer></script>
+<script src="country-activities.js" defer></script>
 <script src="supabase-client.js" defer></script>
 <script type="module" src="social.js?v=2"></script>
 <title>TravelHUB</title>
@@ -113,6 +114,20 @@
 <section><h3>Deine Freunde</h3><p id="friends-empty">Du hast noch keine Freunde hinzugefügt.</p><ul id="friends-list" class="social-list"></ul></section>
 <section id="outgoing-section" hidden><h3>Gesendete Anfragen</h3><ul id="outgoing-list" class="social-list"></ul></section>
 </div>
+</dialog>
+<dialog id="country-activities" aria-labelledby="country-activities-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="country-activities-title"></h2>
+<div id="country-activity-map"></div>
+<p id="country-activity-status" role="status"></p>
+<section id="pin-activities" aria-labelledby="pin-activities-title" hidden>
+<h3 id="pin-activities-title" tabindex="-1"></h3>
+<ul id="pin-activity-list" class="country-activity-list"></ul>
+</section>
+<section id="unmarked-activities" aria-labelledby="unmarked-title" hidden>
+<h3 id="unmarked-title">Aktivitäten ohne Kartenmarkierung</h3>
+<ul id="unmarked-activity-list" class="country-activity-list"></ul>
+</section>
 </dialog>
 <dialog id="delete-dream" aria-labelledby="delete-dream-title" aria-describedby="delete-dream-description">
 <h2 id="delete-dream-title">Traum löschen?</h2>
