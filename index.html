@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de" data-theme="atlantik">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#153f3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TravelHUB">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script src="map-geometry.js" defer></script>
+<script src="app.js" defer></script>
+<script src="country-map.js" defer></script>
+<script src="planner.js" defer></script>
+<title>TravelHUB</title>
+</head>
+<body>
+<header><div class="shell bar">
+<a class="brand" href="#" aria-label="TravelHUB, Startseite"><img src="icon.png" alt="" width="44" height="44">Travel<span>HUB</span></a>
+<button id="themes" class="theme-button" aria-label="Farblayout auswählen" title="Farblayout"><span class="swatch"></span></button>
+</div></header>
+<main class="shell">
+<section class="intro"><p>Meine Reise-Bucketlist</p><h1>Die Welt entdecken.</h1></section>
+<section class="atlas" aria-labelledby="map-title">
+<div class="map-header"><h2 id="map-title">Weltkarte</h2><button type="button" id="country-picker" class="country-picker" aria-haspopup="dialog" aria-label="Land suchen">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span id="country">Land suchen</span></button></div>
+<div class="map-window"><div id="map" aria-label="Weltkarte mit Ländergrenzen"></div></div>
+</section>
+<nav aria-label="Reisebereiche">
+<button data-section="Tagebuch"><i aria-hidden="true"></i>Tagebuch</button>
+<button data-section="Geplante Aktivitäten"><i aria-hidden="true">◇</i>Geplante Aktivitäten</button>
+<button data-section="Freunde"><i aria-hidden="true">♧</i>Freunde</button>
+<button data-section="Planen"><i aria-hidden="true">▦</i>Planen</button>
+</nav>
+</main>
+<dialog id="palette"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2>Farblayout</h2><p>Hauptfarbe, Akzentfarbe und Hintergrund</p><div id="choices"></div></dialog>
+<dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title"></h2><p id="section-copy"></p><div id="activity-list"></div></dialog>
+<dialog id="countries" aria-labelledby="countries-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="countries-title">Land suchen</h2>
+<label class="search-label">Ländername<input id="country-search" type="search" autocomplete="off" placeholder="z. B. Russland"></label>
+<p id="country-message" role="status"></p><div id="country-list"></div>
+</dialog>
+<dialog id="planner" aria-labelledby="planner-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="planner-title">Reise planen</h2>
+<form id="plan-form">
+<label class="search-label">Land<select id="plan-country" required><option value="">Land wählen</option></select></label>
+<h3 id="planner-fields-title">Aktivitäten auswählen</h3><div id="plan-activities"></div>
+<div class="plan-actions"><button type="submit" id="save-plan" class="primary">Speichern</button></div>
+<p id="plan-status" role="status"></p>
+</form>
+
+</dialog>
+<dialog id="activity-detail" aria-labelledby="detail-title">
+<div class="detail-body">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="detail-title"></h2>
+<p id="detail-meta"></p>
+<dl id="detail-fields"></dl>
+<div id="detail-actions" class="plan-actions">
+<button type="button" id="edit-activity" class="secondary">Bearbeiten</button>
+<label class="complete-activity"><input type="checkbox" id="complete-activity"> Traum erfüllt</label>
+</div>
+<p id="detail-status" role="status"></p>
+</div>
+<figure id="detail-map" hidden></figure>
+</dialog>
+<dialog id="area-picker" aria-labelledby="area-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="area-title">Bereich markieren</h2>
+<p id="area-help">Beginne im hervorgehobenen Land und ziehe mit gedrückter linker Maustaste ein Rechteck auf. Auf dem Handy ziehst du mit dem Finger.</p>
+<div id="area-map"></div>
+<div class="plan-actions">
+<button type="button" class="primary" id="accept-area" disabled>Übernehmen</button>
+<button type="button" class="secondary" id="clear-area" disabled>Markierung entfernen</button>
+</div>
+</dialog>
+</body></html>
