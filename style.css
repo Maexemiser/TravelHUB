@@ -155,3 +155,13 @@ nav button[data-section=Freunde]{position:relative}
 #friend-activities-list li{display:grid;gap:4px}
 #friend-activities-list li span{font-size:.875rem}
 @media(max-width:650px){#friend-diary-content{grid-template-columns:1fr}#friend-activities-list{max-height:none;overflow:visible}}
+#diary-detail-sharing{margin-top:12px}
+#diary-detail-sharing p{margin-block:0 6px}
+#friend-country-results{display:grid;gap:4px;margin-bottom:8px}
+#friend-country-results:empty{display:none}
+#friend-country-results button,#friend-map-counts button{padding:5px 8px;background:white;border:1px solid #0003;border-radius:8px;text-align:left}
+#friend-world-map .country{cursor:pointer}
+#friend-world-map .country:hover{fill:var(--accent)}
+.friend-country-count{cursor:pointer}
+.friend-activity-entry{display:grid;gap:4px;width:100%;padding:0;border:0;background:transparent;text-align:left}
+.friend-activity-entry:hover strong{text-decoration:underline}

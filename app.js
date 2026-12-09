@@ -135,6 +135,7 @@ async function createMap() {
     const polygons = country.type === 'Polygon' ? [country.arcs] : country.arcs;
     const path = document.createElementNS(svgns,'path');
     path.setAttribute('class','country');
+    path.dataset.country = country.id || english;
     path.setAttribute('fill-rule','evenodd');
     path.setAttribute('d', polygons.flatMap(polygon => polygon.map(ring => projectRing(ring.flatMap(
       index => index < 0 ? [...arcs[~index]].reverse() : arcs[index]

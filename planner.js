@@ -245,14 +245,16 @@ function activityMeta(activity) {
 }
 
 function displayDate(value) {
-  return new Intl.DateTimeFormat('de', {dateStyle:'long', timeZone:'UTC'}).format(new Date(value + 'T00:00:00Z'));
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.valueOf())
+    ? new Intl.DateTimeFormat('de', {dateStyle:'long', timeZone:'UTC'}).format(date) : value;
 }
 
 function showActivity(activity) {
   openedActivity = activity;
   select('detail-title').textContent = activity.name;
   select('detail-meta').textContent = activityMeta(activity);
-  select('detail-status').textContent = '';
+  select('detail-status').textContent = activity.sharedSummary ? 'Für diesen Eintrag ist nur die Übersicht freigegeben.' : '';
   completion.checked = false;
   select('detail-actions').hidden = activity.completed;
   const list = select('detail-fields');
@@ -324,7 +326,7 @@ planner.addEventListener('submit', event => {
 function closeActivity(event) {
   event.preventDefault();
   detail.close();
-  if (!select('country-activities').open) {
+  if (!select('country-activities').open && !select('friend-diary').open) {
     showActivityList(openedActivity.completed ? diaryTab : plannedTab);
   }
 }

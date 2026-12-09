@@ -2,7 +2,7 @@ const countryActivitiesDialog = select('country-activities');
 
 function activityPoint(activity) {
   const area = activity.area;
-  if (area?.country !== activity.country) return;
+  if (!area || area.country !== activity.country) return;
   if (![area.x, area.y, area.width, area.height].every(Number.isFinite)) return;
   return {x:area.x + area.width / 2, y:area.y + area.height / 2};
 }
@@ -36,7 +36,7 @@ function renderCountryActivityList(list, entries) {
   }
 }
 
-function openCountryActivities(country) {
+function openCountryActivities(country, sharedEntries) {
   const mapContainer = select('country-activity-map');
   const status = select('country-activity-status');
   const pinSection = select('pin-activities');
@@ -50,7 +50,7 @@ function openCountryActivities(country) {
   let marked = [];
   const unmarked = [];
   try {
-    const entries = readActivities().filter(activity => activity.completed && activity.country === country);
+    const entries = (sharedEntries ?? readActivities()).filter(activity => activity.completed && activity.country === country);
     marked = entries.flatMap(activity => {
       const point = activityPoint(activity);
       if (point) return [{point, activity}];

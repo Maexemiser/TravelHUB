@@ -9,14 +9,14 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script src="map-geometry.js" defer></script>
-<script src="app.js?v=5" defer></script>
+<script src="app.js?v=6" defer></script>
 <script src="country-map.js?v=5" defer></script>
-<script src="planner.js?v=5" defer></script>
-<script src="country-activities.js" defer></script>
+<script src="planner.js?v=6" defer></script>
+<script src="country-activities.js?v=6" defer></script>
 <script src="supabase-client.js" defer></script>
-<script type="module" src="social.js?v=5"></script>
+<script type="module" src="social.js?v=6"></script>
 <title>TravelHUB</title>
 </head>
 <body>
@@ -100,6 +100,10 @@
 <h3>Tagebuch teilen</h3>
 <p>Bestätigte Freunde sehen Namen, Kategorien, Länder und Daten deiner abgeschlossenen Aktivitäten.</p>
 <button type="button" class="secondary" id="diary-share-toggle">Tagebuch mit Freunden teilen</button>
+<div id="diary-detail-sharing" hidden>
+<p>Die Detailfreigabe teilt auch Orte, Uhrzeiten, Preise, Zusatzangaben und Kartenmarkierungen.</p>
+<button type="button" class="secondary" id="diary-details-toggle">Aktivitätsdetails freigeben</button>
+</div>
 <p id="diary-share-status" role="status"></p>
 </section>
 <button type="button" id="sign-out" class="secondary" hidden>Abmelden</button>
@@ -128,6 +132,8 @@
 <div id="friend-diary-content" hidden>
 <section aria-labelledby="friend-map-title">
 <h3 id="friend-map-title">Weltkarte</h3>
+<label class="search-label">Land suchen<input id="friend-country-search" type="search" autocomplete="off"></label>
+<div id="friend-country-results"></div>
 <div id="friend-world-map"></div>
 <ul id="friend-map-counts"></ul>
 </section>

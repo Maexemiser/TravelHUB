@@ -1,4 +1,4 @@
-import {setupFriendDiaries} from './friend-diaries.js';
+import {setupFriendDiaries} from './friend-diaries.js?v=6';
 import {supabaseUrl, supabasePublishableKey} from './supabase-config.js';
 
 const byId = id => document.getElementById(id);
