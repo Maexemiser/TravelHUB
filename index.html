@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="map-geometry.js" defer></script>
 <script src="app.js?v=2" defer></script>
 <script src="country-map.js" defer></script>
-<script src="planner.js" defer></script>
+<script src="planner.js?v=3" defer></script>
 <script src="supabase-client.js" defer></script>
 <script type="module" src="social.js?v=2"></script>
 <title>TravelHUB</title>
@@ -38,7 +38,7 @@
 </nav>
 </main>
 <dialog id="palette"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2>Farblayout</h2><p>Hauptfarbe, Akzentfarbe und Hintergrund</p><div id="choices"></div></dialog>
-<dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title"></h2><p id="section-copy"></p><div id="activity-list"></div></dialog>
+<dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title" tabindex="-1"></h2><p id="section-copy"></p><div id="activity-list"></div></dialog>
 <dialog id="countries" aria-labelledby="countries-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
 <h2 id="countries-title">Land suchen</h2>
@@ -113,5 +113,14 @@
 <section><h3>Deine Freunde</h3><p id="friends-empty">Du hast noch keine Freunde hinzugefügt.</p><ul id="friends-list" class="social-list"></ul></section>
 <section id="outgoing-section" hidden><h3>Gesendete Anfragen</h3><ul id="outgoing-list" class="social-list"></ul></section>
 </div>
+</dialog>
+<dialog id="delete-dream" aria-labelledby="delete-dream-title" aria-describedby="delete-dream-description">
+<h2 id="delete-dream-title">Traum löschen?</h2>
+<p id="delete-dream-description"></p>
+<form method="dialog" class="plan-actions">
+<button type="submit" class="secondary" value="cancel" autofocus>Abbrechen</button>
+<button type="button" class="danger" id="confirm-delete-dream">Löschen</button>
+</form>
+<p id="delete-dream-status" role="status"></p>
 </dialog>
 </body></html>

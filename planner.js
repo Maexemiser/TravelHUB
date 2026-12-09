@@ -122,7 +122,8 @@ function showPlan(activity) {
   if (activity?.area) areas.set(activity.type, activity.area);
   planStatus.textContent = '';
   planCountry.value = activity?.country || selectedCountry || '';
-  select('planner-title').textContent = activity ? 'Aktivität bearbeiten' : 'Reise planen';
+  select('planner-title').textContent = activity?.completed ? 'Traum bearbeiten'
+    : activity ? 'Aktivität bearbeiten' : 'Reise planen';
   select('planner-fields-title').hidden = Boolean(activity);
   for (const {type, fieldset, checkbox, inputs, toggleFields} of activityControls) {
     const match = activity?.type === type;
@@ -168,13 +169,70 @@ function showActivityList(section) {
           select('section').close();
           showActivity(activity);
         };
-        list.append(button);
+        if (!activity.completed) {
+          list.append(button);
+          continue;
+        }
+        const row = document.createElement('div');
+        row.className = 'dream-row';
+        row.append(button, createDreamMenu(activity));
+        list.append(row);
       }
     } catch {
       description.textContent = 'Gespeicherte Aktivitäten konnten nicht geladen werden.';
     }
   }
   if (!select('section').open) select('section').showModal();
+}
+
+function createDreamMenu(activity) {
+  const menu = document.createElement('details');
+  menu.className = 'dream-menu';
+  const trigger = document.createElement('summary');
+  trigger.textContent = '⋯';
+  trigger.setAttribute('aria-label', 'Optionen für ' + activity.name);
+  const actions = document.createElement('div');
+  actions.className = 'dream-menu-actions';
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'secondary';
+  edit.textContent = 'Bearbeiten';
+  edit.onclick = () => {
+    menu.open = false;
+    select('section').close();
+    showPlan(activity);
+    select('planner').showModal();
+  };
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'danger';
+  remove.textContent = 'Löschen';
+  remove.onclick = () => {
+    menu.open = false;
+    confirmDreamDeletion(activity);
+  };
+  actions.append(edit, remove);
+  menu.append(trigger, actions);
+  return menu;
+}
+
+function confirmDreamDeletion(activity) {
+  const dialog = select('delete-dream');
+  const status = select('delete-dream-status');
+  select('delete-dream-description').textContent = '„' + activity.name + '“ dauerhaft aus dem Tagebuch löschen?';
+  status.textContent = '';
+  select('confirm-delete-dream').onclick = () => {
+    try {
+      const remaining = readActivities().filter(entry => entry.id !== activity.id || !entry.completed);
+      localStorage.setItem(storageKey, JSON.stringify(remaining));
+      dialog.close();
+      showActivityList(diaryTab);
+      select('section-title').focus();
+    } catch {
+      status.textContent = 'Der Traum konnte nicht gelöscht werden. Bitte versuche es erneut.';
+    }
+  };
+  dialog.showModal();
 }
 
 function activityMeta(activity) {
@@ -237,12 +295,12 @@ planner.addEventListener('submit', event => {
         name,
         values: details,
         area: area?.country === planCountry.value ? area : undefined,
-        completed: false
+        completed: editing?.completed ?? false
       };
     });
     if (editing) {
-      if (!entries.some(entry => entry.id === editing.id && !entry.completed)) {
-        planStatus.textContent = 'Diese Aktivität ist nicht mehr in der Planung.';
+      if (!entries.some(entry => entry.id === editing.id && entry.completed === editing.completed)) {
+        planStatus.textContent = 'Dieser Eintrag wurde inzwischen geändert oder gelöscht.';
         return;
       }
       entries = entries.map(entry => entry.id === editing.id ? updates[0] : entry);
