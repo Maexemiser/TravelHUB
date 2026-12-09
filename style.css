@@ -165,3 +165,28 @@ nav button[data-section=Freunde]{position:relative}
 .friend-country-count{cursor:pointer}
 .friend-activity-entry{display:grid;gap:4px;width:100%;padding:0;border:0;background:transparent;text-align:left}
 .friend-activity-entry:hover strong{text-decoration:underline}
+.diary-map-frame{width:100%;position:relative;aspect-ratio:1}
+#detail-map .diary-map-frame svg{width:100%;height:100%;max-height:none;display:block}
+.visible-travel-area{fill:#4ee0db;fill-opacity:.38;stroke:#0b6868;stroke-width:3;stroke-dasharray:6 3}
+.country-travel-area{fill-opacity:.25;stroke-width:2}
+.active-travel-area{fill-opacity:.65;stroke-width:3}
+.diary-map-pin{pointer-events:none}
+.profile-launch{display:grid;place-items:center;min-width:48px;height:48px;padding:3px;border:1px solid var(--main);border-radius:16px;background:var(--main);box-shadow:0 2px 6px #0002}
+.avatar-art{display:grid;place-items:center;position:relative;width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--main);font-size:1.35rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.avatar-art[data-avatar=crampons]::after{content:'';position:absolute;left:25%;right:24%;bottom:21%;height:7%;background:repeating-linear-gradient(90deg,#28434d 0 2px,transparent 2px 5px);border-top:2px solid #28434d}
+#account-dialog{max-width:min(620px,100% - 24px)}
+.profile-heading{display:flex;align-items:center;gap:14px;padding:4px 0 14px}
+.profile-portrait{width:68px;height:68px;border-radius:21px;font-size:2.1rem;flex-shrink:0}
+.profile-heading h2{font-family:Georgia,serif;font-size:clamp(1.35rem,5vw,2rem);overflow-wrap:anywhere}
+.profile-heading p{margin:4px 0 0;overflow-wrap:anywhere}
+.avatar-picker{border:0;margin:0 0 14px;padding:0;min-width:0}
+.avatar-picker legend,.profile-colors h3{margin:0 0 8px;font-weight:750}
+#avatar-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:7px}
+.avatar-choice{display:grid;place-items:center;min-height:48px;padding:2px;border:1px solid #0003;border-radius:12px;background:white}
+.avatar-choice[aria-pressed=true]{border:2px solid var(--main);background:var(--paper)}
+.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.profile-fields label{display:grid;gap:5px;font-weight:650}
+.profile-colors{clear:both;margin:18px 0}
+.profile-colors #choices{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+.profile-colors .choice{display:grid;justify-items:center;gap:5px;text-align:center;padding:8px;font-size:.875rem}
+@media(max-width:390px){.profile-fields{grid-template-columns:1fr}}

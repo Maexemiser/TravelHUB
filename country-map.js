@@ -49,13 +49,33 @@ function showDiaryMap(activity) {
   const figure = select('detail-map');
   figure.replaceChildren();
   select('activity-detail').classList.toggle('diary-detail', activity.completed);
-  const map = activity.completed && createCountryMap(activity.country, 1);
+  const point = activityPoint(activity);
+  const frame = point ? [
+    {x:activity.area.x, y:activity.area.y},
+    {x:activity.area.x + activity.area.width, y:activity.area.y + activity.area.height}
+  ] : [];
+  const map = activity.completed && createCountryMap(activity.country, 1, frame);
   figure.hidden = !map;
   if (!map) return;
   const caption = document.createElement('figcaption');
   caption.textContent = countryNames.get(activity.country);
-  drawMarking(map.rect, activity.area);
-  figure.append(map.svg, caption);
+  const wrapper = document.createElement('div');
+  wrapper.className = 'diary-map-frame';
+  wrapper.append(map.svg);
+  drawMarking(map.rect, point && activity.area);
+  if (point) {
+    map.rect.classList.add('visible-travel-area');
+    const pin = document.createElement('span');
+    pin.className = 'activity-pin diary-map-pin';
+    pin.setAttribute('aria-hidden', 'true');
+    const marker = document.createElement('span');
+    marker.textContent = '•';
+    pin.append(marker);
+    positionActivityPin(pin, map.svg.viewBox.baseVal, point);
+    wrapper.append(pin);
+    caption.append(' · Markierter Aktivitätsbereich');
+  }
+  figure.append(wrapper, caption);
 }
 
 function openAreaPicker(country, place, existing, save) {

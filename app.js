@@ -24,12 +24,15 @@ function setTheme(key) {
 }
 for (const [id, name, colors, main, accent, paper] of palettes) {
   const button = document.createElement('button');
+  button.type = 'button';
   button.className = 'choice';
+  button.title = colors;
+  button.setAttribute('aria-label', name + ': ' + colors);
   button.dataset.theme = id;
   const swatch = document.createElement('span');
   swatch.className = 'swatch';
   swatch.style.background = 'linear-gradient(135deg,' + main + ' 33.3%,' + accent + ' 33.3% 66.6%,' + paper + ' 66.6%)';
-  button.append(swatch, name + ' · ' + colors);
+  button.append(swatch, name);
   button.onclick = () => {
     setTheme(id);
     try { localStorage.setItem('travelhub-theme', id); } catch {}
@@ -39,7 +42,6 @@ for (const [id, name, colors, main, accent, paper] of palettes) {
 let savedTheme;
 try { savedTheme = localStorage.getItem('travelhub-theme'); } catch {}
 setTheme(savedTheme);
-select('themes').onclick = () => select('palette').showModal();
 
 const svgns = 'http://www.w3.org/2000/svg';
 const icons = [

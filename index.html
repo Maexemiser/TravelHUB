@@ -9,20 +9,22 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script src="map-geometry.js" defer></script>
-<script src="app.js?v=6" defer></script>
-<script src="country-map.js?v=5" defer></script>
+<script src="app.js?v=7" defer></script>
+<script src="country-map.js?v=7" defer></script>
 <script src="planner.js?v=6" defer></script>
-<script src="country-activities.js?v=6" defer></script>
+<script src="country-activities.js?v=7" defer></script>
 <script src="supabase-client.js" defer></script>
-<script type="module" src="social.js?v=6"></script>
+<script type="module" src="social.js?v=7"></script>
 <title>TravelHUB</title>
 </head>
 <body>
 <header><div class="shell bar">
 <a class="brand" href="#" aria-label="TravelHUB, Startseite"><img src="icon.png" alt="" width="44" height="44">Travel<span>HUB</span></a>
-<div class="header-actions"><button type="button" class="secondary" id="account-button">Account</button><button id="themes" class="theme-button" aria-label="Farblayout auswählen" title="Farblayout"><span class="swatch"></span></button></div>
+<button type="button" class="profile-launch" id="account-button" aria-label="Profil öffnen" aria-haspopup="dialog">
+<span class="avatar-art" id="header-avatar" aria-hidden="true">🧭</span>
+</button>
 </div></header>
 <main class="shell">
 <section class="intro"><p>Meine Reise-Bucketlist</p><h1>Die Welt entdecken.</h1></section>
@@ -38,7 +40,7 @@
 <button data-section="Planen"><i aria-hidden="true">▦</i>Planen</button>
 </nav>
 </main>
-<dialog id="palette"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2>Farblayout</h2><p>Hauptfarbe, Akzentfarbe und Hintergrund</p><div id="choices"></div></dialog>
+
 <dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title" tabindex="-1"></h2><p id="section-copy"></p><div id="activity-list"></div></dialog>
 <dialog id="countries" aria-labelledby="countries-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
@@ -83,7 +85,10 @@
 </dialog>
 <dialog id="account-dialog" aria-labelledby="account-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
-<h2 id="account-title">Account</h2>
+<div class="profile-heading">
+<span class="avatar-art profile-portrait" id="profile-avatar" aria-hidden="true">🧭</span>
+<div><h2 id="account-title">Mein Profil</h2><p id="account-name" hidden></p></div>
+</div>
 <p id="account-status" role="status"></p>
 <form id="auth-form" class="social-form" hidden>
 <label>E-Mail<input type="email" name="email" autocomplete="email" required></label>
@@ -95,7 +100,20 @@
 <p id="username-help">3 bis 24 Buchstaben, Ziffern oder Unterstriche.</p>
 <button type="submit" class="primary">Benutzername speichern</button>
 </form>
-<p id="account-name" hidden></p>
+<form id="profile-settings" hidden>
+<fieldset class="avatar-picker">
+<legend>Avatar</legend><div id="avatar-choices"></div>
+</fieldset>
+<div class="profile-fields">
+<label>Name<input name="display_name" maxlength="64" autocomplete="name"></label>
+<label>Benutzername<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required></label>
+</div>
+<button type="submit" class="primary">Profil speichern</button>
+</form>
+<section class="profile-colors" aria-labelledby="color-title">
+<h3 id="color-title">Farbschema</h3>
+<div id="choices"></div>
+</section>
 <section id="diary-sharing" hidden>
 <h3>Tagebuch teilen</h3>
 <p>Bestätigte Freunde sehen Namen, Kategorien, Länder und Daten deiner abgeschlossenen Aktivitäten.</p>

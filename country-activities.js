@@ -7,6 +7,11 @@ function activityPoint(activity) {
   return {x:area.x + area.width / 2, y:area.y + area.height / 2};
 }
 
+function positionActivityPin(element, view, point) {
+  element.style.left = (point.x - view.x) / view.width * 100 + '%';
+  element.style.top = (point.y - view.y) / view.height * 100 + '%';
+}
+
 function groupActivityPoints(entries, viewWidth) {
   const groups = [];
   const radius = Math.min(viewWidth * .065, 4);
@@ -66,6 +71,13 @@ function openCountryActivities(country, sharedEntries) {
     drawMarking(map.rect);
     mapContainer.append(map.svg);
     const view = map.svg.viewBox.baseVal;
+    const areas = new Map(marked.map(({activity}) => {
+      const area = map.rect.cloneNode();
+      area.classList.add('visible-travel-area','country-travel-area');
+      drawMarking(area, activity.area);
+      map.svg.append(area);
+      return [activity, area];
+    }));
     const pins = [];
     for (const {anchor, activities} of groupActivityPoints(marked, view.width)) {
       const button = document.createElement('button');
@@ -76,14 +88,14 @@ function openCountryActivities(country, sharedEntries) {
       button.setAttribute('aria-label', label);
       button.setAttribute('aria-controls', 'pin-activities');
       button.setAttribute('aria-expanded', 'false');
-      button.style.left = (anchor.x - view.x) / view.width * 100 + '%';
-      button.style.top = (anchor.y - view.y) / view.height * 100 + '%';
+      positionActivityPin(button, view, anchor);
       const badge = document.createElement('span');
       badge.setAttribute('aria-hidden', 'true');
       badge.textContent = count > 1 ? count : '•';
       button.append(badge);
       button.onclick = () => {
         for (const pin of pins) pin.setAttribute('aria-expanded', String(pin === button));
+        for (const [activity, area] of areas) area.classList.toggle('active-travel-area', activities.includes(activity));
         pinTitle.textContent = count === 1 ? 'Aktivität an diesem Ort' : count + ' Aktivitäten an diesem Ort';
         renderCountryActivityList(select('pin-activity-list'), activities);
         pinSection.hidden = false;

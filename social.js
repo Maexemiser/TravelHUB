@@ -1,3 +1,4 @@
+import {renderProfile, onProfileSubmit} from './profile.js';
 import {setupFriendDiaries} from './friend-diaries.js?v=6';
 import {supabaseUrl, supabasePublishableKey} from './supabase-config.js';
 
@@ -19,6 +20,7 @@ const client = configReady && globalThis.supabase?.createClient(supabaseUrl, sup
 const diaries = setupFriendDiaries(client, () => profile);
 let userId;
 let profile;
+let profileRecord;
 let registering = false;
 let accountVersion = 0;
 let listVersion = 0;
@@ -44,9 +46,7 @@ function renderAccount() {
   authForm.hidden = !client || Boolean(userId);
   profileForm.hidden = !userId || Boolean(profile) || profileLoadFailed;
   byId('sign-out').hidden = !userId;
-  const accountName = byId('account-name');
-  accountName.hidden = !profile;
-  accountName.textContent = profile ? '@' + profile : '';
+  renderProfile(profileRecord);
 }
 
 async function openAccount() {
@@ -128,6 +128,28 @@ profileForm.addEventListener('submit', async event => {
   }
 });
 
+onProfileSubmit(async fields => {
+  if (!client || !userId || !profile) return;
+  const owner = userId;
+  accountStatus.textContent = '';
+  try {
+    const {data, error} = await client.from('travelhub_profiles').update(fields)
+      .eq('id', owner).select('username, display_name, avatar').single();
+    if (owner !== userId) return;
+    if (error) {
+      accountStatus.textContent = error.code === '23505'
+        ? 'Der Benutzername ist bereits vergeben.' : 'Das Profil konnte nicht gespeichert werden.';
+      return;
+    }
+    profile = data.username;
+    profileRecord = data;
+    renderProfile(profileRecord);
+    accountStatus.textContent = 'Profil gespeichert.';
+  } catch {
+    accountStatus.textContent = 'Das Profil konnte nicht gespeichert werden.';
+  }
+});
+
 byId('sign-out').onclick = async () => {
   const button = byId('sign-out');
   button.disabled = true;
@@ -157,15 +179,17 @@ async function loadAccount(session) {
     if (userId !== nextUserId) {
       friendEntries = [];
       profile = undefined;
+      profileRecord = undefined;
     }
     userId = nextUserId;
     profileLoadFailed = false;
     listVersion++;
     if (userId) {
-      const {data, error} = await client.from('travelhub_profiles').select('username').maybeSingle();
+      const {data, error} = await client.from('travelhub_profiles').select('username, display_name, avatar').maybeSingle();
       if (version !== accountVersion) return;
       if (error) throw error;
       profile = data?.username;
+      profileRecord = data || undefined;
       if (!profile && !accountDialog.open && !friendsDialog.open) accountDialog.showModal();
     }
   } catch {
