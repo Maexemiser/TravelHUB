@@ -19,6 +19,11 @@ const completion = select('complete-activity');
 let editedActivity;
 let openedActivity;
 
+function persistActivities(entries) {
+  localStorage.setItem(storageKey, JSON.stringify(entries));
+  document.dispatchEvent(new Event('travelhub:diary-change'));
+}
+
 function readActivities() {
   const saved = localStorage.getItem(storageKey);
   if (saved !== null) return JSON.parse(saved);
@@ -224,7 +229,7 @@ function confirmDreamDeletion(activity) {
   select('confirm-delete-dream').onclick = () => {
     try {
       const remaining = readActivities().filter(entry => entry.id !== activity.id || !entry.completed);
-      localStorage.setItem(storageKey, JSON.stringify(remaining));
+      persistActivities(remaining);
       dialog.close();
       showActivityList(diaryTab);
       select('section-title').focus();
@@ -307,7 +312,7 @@ planner.addEventListener('submit', event => {
     } else {
       entries.push(...updates);
     }
-    localStorage.setItem(storageKey, JSON.stringify(entries));
+    persistActivities(entries);
     select('planner').close();
     if (editing) showActivity(updates[0]);
     else showActivityList(plannedTab);
@@ -339,7 +344,7 @@ completion.onchange = () => {
     const entries = readActivities().map(activity => activity.id === openedActivity.id
       ? {...activity, completed: true}
       : activity);
-    localStorage.setItem(storageKey, JSON.stringify(entries));
+    persistActivities(entries);
     detail.close();
     showActivityList(diaryTab);
   } catch {

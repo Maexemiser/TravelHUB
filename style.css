@@ -138,3 +138,20 @@ nav button[data-section=Freunde]{position:relative}
 .activity-pin:focus-visible{outline-color:white}
 .country-activity-list{display:grid;gap:8px;list-style:none;padding:0}
 .country-activity-list .plan-entry{width:100%;overflow-wrap:anywhere}
+#diary-sharing{margin-block:16px;padding:12px;border:1px solid #0003;border-radius:12px}
+#diary-sharing h3,#friend-diary h3{margin:0 0 8px}
+#diary-share-status:empty,#friend-diary-status:empty{display:none}
+.friend-diary-link{display:block;width:100%;padding:5px;border:0;background:transparent;text-align:left;font-weight:700}
+.friend-diary-link:hover{text-decoration:underline}
+#friend-diary{max-width:min(1000px,100% - 24px)}
+#friend-diary-content{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;clear:both;padding-top:12px}
+#friend-diary-content section{min-width:0}
+#friend-world-map{position:relative;background:var(--main);border-radius:14px;aspect-ratio:1000/476}
+#friend-world-map svg{display:block;width:100%;height:100%;border-radius:inherit}
+#friend-world-map .country{cursor:default}
+.friend-country-count{position:absolute;transform:translate(-50%,-50%);background:var(--accent);border:1px solid var(--main);color:var(--main);border-radius:50%;min-width:20px;height:20px;display:grid;place-items:center;padding:0 3px;font-size:.75rem;font-weight:850}
+#friend-map-counts{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0;font-size:.875rem}
+#friend-activities-list{margin-top:0;max-height:54dvh;overflow:auto}
+#friend-activities-list li{display:grid;gap:4px}
+#friend-activities-list li span{font-size:.875rem}
+@media(max-width:650px){#friend-diary-content{grid-template-columns:1fr}#friend-activities-list{max-height:none;overflow:visible}}

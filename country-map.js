@@ -1,3 +1,16 @@
+function countryBounds(path) {
+  // Use the largest continuous part for framing countries split by the date line.
+  const parts = path.getAttribute('d').slice(1).split('M').map(part => {
+    const points = part.replace(/Z$/, '').split('L').map(point => point.split(',').map(Number));
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  });
+  return parts.reduce((largest, part) => part.width * part.height > largest.width * largest.height ? part : largest);
+}
+
 function createCountryMap(country, aspect, activityPoints = []) {
   const path = countryPaths.get(country);
   const world = select('map').querySelector('svg');
@@ -8,16 +21,7 @@ function createCountryMap(country, aspect, activityPoints = []) {
   focus.classList.add('selected');
   svg.append(focus);
 
-  // Use the largest continuous part for framing countries split by the date line.
-  const parts = path.getAttribute('d').slice(1).split('M').map(part => {
-    const points = part.replace(/Z$/, '').split('L').map(point => point.split(',').map(Number));
-    const xs = points.map(([x]) => x);
-    const ys = points.map(([, y]) => y);
-    const x = Math.min(...xs);
-    const y = Math.min(...ys);
-    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
-  });
-  const box = parts.reduce((largest, part) => part.width * part.height > largest.width * largest.height ? part : largest);
+  const box = countryBounds(path);
   const width = Math.max(box.width * 1.24, box.height * aspect * 1.24, 16);
   const height = width / aspect;
   const centerX = Math.max(width / 2, Math.min(1000 - width / 2, box.x + box.width / 2));

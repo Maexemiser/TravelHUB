@@ -1,3 +1,4 @@
+import {setupFriendDiaries} from './friend-diaries.js';
 import {supabaseUrl, supabasePublishableKey} from './supabase-config.js';
 
 const byId = id => document.getElementById(id);
@@ -15,6 +16,7 @@ const configReady = /^https:\/\/[a-z\d-]+\.supabase\.co\/?$/.test(supabaseUrl)
 const client = configReady && globalThis.supabase?.createClient(supabaseUrl, supabasePublishableKey, {
   auth: {storageKey:'travelhub-supabase-auth'}
 });
+const diaries = setupFriendDiaries(client, () => profile);
 let userId;
 let profile;
 let registering = false;
@@ -53,6 +55,7 @@ async function openAccount() {
   await initialLoad;
   if (userId && !profile && profileLoadFailed) await loadAccount();
   renderAccount();
+  diaries.accountChanged(userId);
 }
 byId('account-button').onclick = openAccount;
 byId('friends-account').onclick = () => {
@@ -172,6 +175,7 @@ async function loadAccount(session) {
   }
   renderAccount();
   updateFriends();
+  diaries.accountChanged(userId);
 }
 
 function makeAction(label, action, primary = false) {
@@ -199,7 +203,14 @@ function renderFriends(entries) {
   for (const group of Object.values(groups)) group.replaceChildren();
   for (const entry of entries) {
     const row = document.createElement('li');
-    row.textContent = '@' + entry.username;
+    if (entry.relationship === 'friend') {
+      const openDiary = makeAction('@' + entry.username, () => diaries.open(entry));
+      openDiary.className = 'friend-diary-link';
+      openDiary.setAttribute('aria-label', 'Reisetagebuch von @' + entry.username + ' öffnen');
+      row.append(openDiary);
+    } else {
+      row.textContent = '@' + entry.username;
+    }
     if (entry.relationship === 'incoming') {
       const actions = document.createElement('div');
       actions.className = 'plan-actions';

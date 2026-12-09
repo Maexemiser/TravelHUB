@@ -169,6 +169,7 @@ async function createMap() {
     select('plan-country').add(new Option(name, id));
   }
   mapState = 'ready';
+  document.dispatchEvent(new Event('travelhub:map-ready'));
   filterCountries();
   if (select('activity-detail').open && openedActivity?.completed) showActivity(openedActivity);
 }

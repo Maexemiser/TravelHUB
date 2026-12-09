@@ -9,14 +9,14 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="map-geometry.js" defer></script>
-<script src="app.js?v=4" defer></script>
-<script src="country-map.js?v=4" defer></script>
-<script src="planner.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
+<script src="country-map.js?v=5" defer></script>
+<script src="planner.js?v=5" defer></script>
 <script src="country-activities.js" defer></script>
 <script src="supabase-client.js" defer></script>
-<script type="module" src="social.js?v=2"></script>
+<script type="module" src="social.js?v=5"></script>
 <title>TravelHUB</title>
 </head>
 <body>
@@ -96,6 +96,12 @@
 <button type="submit" class="primary">Benutzername speichern</button>
 </form>
 <p id="account-name" hidden></p>
+<section id="diary-sharing" hidden>
+<h3>Tagebuch teilen</h3>
+<p>Bestätigte Freunde sehen Namen, Kategorien, Länder und Daten deiner abgeschlossenen Aktivitäten.</p>
+<button type="button" class="secondary" id="diary-share-toggle">Tagebuch mit Freunden teilen</button>
+<p id="diary-share-status" role="status"></p>
+</section>
 <button type="button" id="sign-out" class="secondary" hidden>Abmelden</button>
 </dialog>
 <dialog id="friends-dialog" aria-labelledby="friends-title">
@@ -113,6 +119,22 @@
 <section id="incoming-section" hidden><h3>Eingehende Anfragen</h3><ul id="incoming-list" class="social-list"></ul></section>
 <section><h3>Deine Freunde</h3><p id="friends-empty">Du hast noch keine Freunde hinzugefügt.</p><ul id="friends-list" class="social-list"></ul></section>
 <section id="outgoing-section" hidden><h3>Gesendete Anfragen</h3><ul id="outgoing-list" class="social-list"></ul></section>
+</div>
+</dialog>
+<dialog id="friend-diary" aria-labelledby="friend-diary-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="friend-diary-title"></h2>
+<p id="friend-diary-status" role="status"></p>
+<div id="friend-diary-content" hidden>
+<section aria-labelledby="friend-map-title">
+<h3 id="friend-map-title">Weltkarte</h3>
+<div id="friend-world-map"></div>
+<ul id="friend-map-counts"></ul>
+</section>
+<section aria-labelledby="friend-activities-title">
+<h3 id="friend-activities-title">Abgeschlossene Aktivitäten</h3>
+<ul id="friend-activities-list" class="social-list"></ul>
+</section>
 </div>
 </dialog>
 <dialog id="country-activities" aria-labelledby="country-activities-title">
