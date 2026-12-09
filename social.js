@@ -22,6 +22,8 @@ let accountVersion = 0;
 let listVersion = 0;
 let initialLoad;
 let profileLoadFailed = false;
+let friendEntries = [];
+let renderedFriendEntries;
 
 function setSignup(active) {
   registering = active;
@@ -148,8 +150,12 @@ async function loadAccount(session) {
       session = result.data.session;
     }
     if (version !== accountVersion) return;
-    userId = session?.user?.id;
-    profile = undefined;
+    const nextUserId = session?.user?.id;
+    if (userId !== nextUserId) {
+      friendEntries = [];
+      profile = undefined;
+    }
+    userId = nextUserId;
     profileLoadFailed = false;
     listVersion++;
     if (userId) {
@@ -182,6 +188,9 @@ function renderFriends(entries) {
   byId('friend-badge').hidden = !hasRequests;
   friendsButton.setAttribute('aria-label', hasRequests ? 'Freunde – offene Freundschaftsanfragen' : 'Freunde');
   if (!friendsDialog.open) return;
+  const signature = JSON.stringify(entries);
+  if (signature === renderedFriendEntries) return;
+  renderedFriendEntries = signature;
   const groups = {
     incoming: byId('incoming-list'),
     friend: byId('friends-list'),
@@ -203,6 +212,13 @@ function renderFriends(entries) {
               request_id: entry.request_id, accept_request: accept
             });
             if (error) throw error;
+            if (data) {
+              friendEntries = accept
+                ? friendEntries.map(friend => friend.request_id === entry.request_id
+                  ? {...friend, relationship:'friend'} : friend)
+                : friendEntries.filter(friend => friend.request_id !== entry.request_id);
+              renderFriends(friendEntries);
+            }
             await updateFriends();
             if (!data) friendsStatus.textContent = 'Diese Anfrage wurde bereits beantwortet.';
           } catch {
@@ -233,26 +249,32 @@ async function updateFriends() {
       : 'Die Freundesfunktion wird eingerichtet.';
     return;
   }
+  renderFriends(friendEntries);
   try {
     const {data, error} = await client.rpc('travelhub_friend_list');
     if (version !== listVersion) return;
     if (error) throw error;
     if (friendsDialog.open) friendsStatus.textContent = '';
-    renderFriends(data);
+    friendEntries = data || [];
+    renderFriends(friendEntries);
   } catch {
     if (version === listVersion && friendsDialog.open) {
-      friendsStatus.textContent = 'Die Freundesliste konnte nicht geladen werden.';
+      friendsStatus.textContent = 'Die Freundesliste konnte nicht aktualisiert werden. Öffne den Dialog erneut, um es noch einmal zu versuchen.';
     }
   }
 }
 
-friendsButton.addEventListener('travelhub:friends', async () => {
+friendsButton.addEventListener('click', async () => {
   searchForm.hidden = true;
   searchForm.reset();
   searchResult.replaceChildren();
-  friendsStatus.textContent = '';
+  friendsStatus.textContent = profile ? 'Freundesliste wird aktualisiert …' : '';
   byId('add-friend').setAttribute('aria-expanded','false');
   friendsDialog.showModal();
+  if (profile) {
+    byId('friends-content').hidden = false;
+    renderFriends(friendEntries);
+  }
   await initialLoad;
   await updateFriends();
 });

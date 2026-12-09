@@ -61,12 +61,9 @@ document.querySelectorAll('nav button').forEach((button, index) => {
   path.setAttribute('stroke-linecap','round');
   svg.append(path);
   button.firstElementChild.replaceChildren(svg);
+  const section = button.dataset.section;
+  if (section === 'Freunde') return;
   button.onclick = () => {
-    const section = button.dataset.section;
-    if (section === 'Freunde') {
-      button.dispatchEvent(new CustomEvent('travelhub:friends'));
-      return;
-    }
     if (section === 'Planen') {
       showPlan();
       select('planner').showModal();

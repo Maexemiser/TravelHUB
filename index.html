@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="map-geometry.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=2" defer></script>
 <script src="country-map.js" defer></script>
 <script src="planner.js" defer></script>
 <script src="supabase-client.js" defer></script>
-<script type="module" src="social.js"></script>
+<script type="module" src="social.js?v=2"></script>
 <title>TravelHUB</title>
 </head>
 <body>
@@ -33,7 +33,7 @@
 <nav aria-label="Reisebereiche">
 <button data-section="Tagebuch"><i aria-hidden="true"></i>Tagebuch</button>
 <button data-section="Geplante Aktivitäten"><i aria-hidden="true">◇</i>Geplante Aktivitäten</button>
-<button data-section="Freunde"><i aria-hidden="true">♧</i>Freunde<span id="friend-badge" aria-hidden="true" hidden>!</span></button>
+<button type="button" data-section="Freunde" aria-haspopup="dialog" aria-controls="friends-dialog"><i aria-hidden="true">♧</i>Freunde<span id="friend-badge" aria-hidden="true" hidden>!</span></button>
 <button data-section="Planen"><i aria-hidden="true">▦</i>Planen</button>
 </nav>
 </main>
@@ -103,7 +103,7 @@
 <p id="friends-status" role="status"></p>
 <button type="button" class="secondary" id="friends-account" hidden>Zum Account</button>
 <div id="friends-content" hidden>
-<button type="button" class="primary" id="add-friend">Freund hinzufügen</button>
+<button type="button" class="primary" id="add-friend" aria-controls="friend-search" aria-expanded="false">Freund hinzufügen</button>
 <form id="friend-search" class="social-form" hidden>
 <label>Benutzername<input name="username" type="search" autocapitalize="off" autocomplete="off" maxlength="24" required></label>
 <button type="submit" class="secondary">Suchen</button>

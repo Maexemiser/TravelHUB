@@ -94,7 +94,7 @@ nav button{line-height:1.15;align-content:start;overflow-wrap:anywhere}
   .diary-detail #detail-fields dd{margin-bottom:6px}
   #detail-map{padding:7px}
 }
-.header-actions{display:flex;align-items:center;gap:8px}
+.header-actions{display:grid;grid-template-columns:max-content 48px;align-items:center;gap:8px;flex-shrink:0}
 .header-actions .secondary{min-height:44px}
 nav button[data-section=Freunde]{position:relative}
 #friend-badge{position:absolute;top:7px;right:11px;width:22px;height:22px;display:grid;place-items:center;background:var(--main);color:white;border-radius:50%;font-weight:800}
@@ -109,3 +109,11 @@ nav button[data-section=Freunde]{position:relative}
 .social-list{list-style:none;padding:0;display:grid;gap:8px}
 .social-list li,#friend-search-result:not(:empty){padding:10px;border:1px solid #0003;border-radius:10px;background:white;overflow-wrap:anywhere}
 .social-list .plan-actions,#friend-search-result .plan-actions{margin-top:8px}
+
+@media(max-width:400px){
+  .bar{gap:8px}
+  .bar .brand{font-size:clamp(1.05rem,5vw,1.4rem);white-space:nowrap}
+  .bar .brand img{width:36px;height:36px;margin-right:6px;border-radius:10px}
+  .header-actions{gap:5px}
+  .header-actions .secondary{padding-inline:9px}
+}
