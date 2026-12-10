@@ -81,7 +81,24 @@ function showDiaryMap(activity) {
     wrapper.append(pin);
   }
   if (locations.length) {
-    drawPlaceRoute(map.svg,locations,activity.connectLocations);
+    const driving = activity.type === 'Roadtrip';
+    const road = driving && activity.roadRoute?.key === roadRouteKey(locations) ? activity.roadRoute.coordinates : undefined;
+    drawPlaceRoute(map.svg,locations,activity.connectLocations && (!driving || Boolean(road)),road);
+    if (driving && activity.connectLocations && !road && locations.length >= 2 &&
+        locations.length === activity.locations.length) {
+      const status = document.createElement('span');
+      status.textContent = ' · Straßenroute wird berechnet …';
+      caption.append(status);
+      fetchRoadRoute(locations).then(coordinates => {
+        if (!coordinates) {
+          status.textContent = ' · Keine durchgehende Straßenroute gefunden.';
+          return;
+        }
+        map.svg.querySelector('.place-route-layer')?.remove();
+        drawPlaceRoute(map.svg,locations,true,coordinates);
+        status.remove();
+      }).catch(() => {status.textContent = ' · Straßenrouting gerade nicht erreichbar.';});
+    }
     caption.append(' · ' + locations.map(place => place.name).join(' → '));
   }
   drawMajorCities(map.svg,activity.country);

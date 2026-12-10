@@ -77,7 +77,7 @@ function openCountryActivities(country, sharedEntries) {
     drawMarking(map.rect);
     mapContainer.append(map.svg);
     drawMajorCities(map.svg,country).then(names => {
-      if (mapContainer.contains(map.svg)) cityList.textContent = names.join(' · ');
+      if (mapContainer.contains(map.svg)) cityList.textContent = names.map((name,index) => (index+1)+'. '+name).join(' · ');
     });
     const view = map.svg.viewBox.baseVal;
     const areaEntries = new Set(marked.map(({activity}) => activity));

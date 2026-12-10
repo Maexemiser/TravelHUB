@@ -9,17 +9,17 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=11">
-<script src="map-places.js" defer></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script src="map-places.js?v=12" defer></script>
 <script src="map-geometry.js" defer></script>
-<script src="app.js?v=11" defer></script>
-<script src="country-map.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
+<script src="country-map.js?v=12" defer></script>
 <script src="account-workspace.js" defer></script>
-<script src="planner.js?v=11" defer></script>
+<script src="planner.js?v=12" defer></script>
 <script src="travel-books.js?v=10" defer></script>
-<script src="plan-locations.js" defer></script>
-<script src="itinerary.js?v=11" defer></script>
-<script src="country-activities.js?v=11" defer></script>
+<script src="plan-locations.js?v=12" defer></script>
+<script src="itinerary.js?v=12" defer></script>
+<script src="country-activities.js?v=12" defer></script>
 <script src="supabase-client.js" defer></script>
 <script type="module" src="social.js?v=10"></script>
 <title>TravelHUB</title>
@@ -44,7 +44,7 @@
 <button type="button" data-section="Freunde" aria-haspopup="dialog" aria-controls="friends-dialog"><i aria-hidden="true">♧</i>Freunde<span id="friend-badge" aria-hidden="true" hidden>!</span></button>
 <button data-section="Planen"><i aria-hidden="true">▦</i>Planen</button>
 </nav>
-<footer class="map-sources">Karten- und Ortsdaten <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo</a></footer>
+<footer class="map-sources">Karten- und Ortsdaten <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo</a> · Routing <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM/FOSSGIS</a> mit <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkenden</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Karte korrigieren</a></footer>
 </main>
 
 <dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title" tabindex="-1"></h2><p id="section-copy"></p><button type="button" class="secondary" id="new-travel-book" hidden>Reisebuch erstellen</button><div id="activity-list"></div></dialog>

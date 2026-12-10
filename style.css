@@ -237,3 +237,8 @@ nav button[data-section=Freunde]{position:relative}
 .place-results button{padding:5px 8px;font-size:.875rem}
 .map-sources{font-size:.78rem;margin-bottom:12px}
 .map-sources a{color:inherit}
+.major-city-leader{fill:none;stroke:#e6d9b8;stroke-width:1;vector-effect:non-scaling-stroke}
+.major-city-label{stroke-width:2px}
+.road-route-line{stroke-dasharray:none}
+.route-status:empty{display:none}
+.route-status{margin:0;font-size:.875rem}

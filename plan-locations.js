@@ -13,9 +13,19 @@ function createLocationEditor(step, activity) {
   const connect = document.createElement('input');
   connect.type = 'checkbox';
   connect.checked = Boolean(activity?.connectLocations);
-  connectField.append(connect,'Stopps mit einer Linie verbinden');
+  const connectLabel = document.createTextNode('');
+  connectField.append(connect,connectLabel);
   connectField.hidden = true;
+  const status = document.createElement('p');
+  status.className = 'route-status';
+  status.setAttribute('role','status');
   const stops = [];
+  let requestedKey;
+  let road = activity?.roadRoute;
+  let roadMessage = '';
+  let pendingRoute;
+  const isRoadtrip = () => step.type.value === 'Roadtrip';
+  const filledRows = () => [primary,...stops].filter(row => row?.input.value.trim());
   let primary;
 
   function locations() {
@@ -24,6 +34,27 @@ function createLocationEditor(step, activity) {
 
   function render() {
     const points = locations();
+    const driving = isRoadtrip();
+    connectLabel.data = driving ? 'Stopps über Straßen verbinden' : 'Stopps mit einer Linie verbinden';
+    const key = driving && connect.checked && points.length >= 2 && points.length === filledRows().length
+      ? roadRouteKey(points) : undefined;
+    if (key !== requestedKey) {
+      requestedKey = key;
+      roadMessage = '';
+      if (key && road?.key !== key) {
+        roadMessage = 'Straßenroute wird berechnet …';
+        pendingRoute = fetchRoadRoute(points).then(coordinates => {
+          if (requestedKey !== key) return;
+          road = coordinates ? {key,coordinates} : undefined;
+          roadMessage = coordinates ? '' : 'Keine durchgehende Straßenroute für diese Stopps gefunden.';
+        }).catch(() => {
+          if (requestedKey === key) roadMessage = 'Straßenrouting gerade nicht erreichbar. Erneut aktivieren, um es noch einmal zu versuchen.';
+        }).then(() => {if (requestedKey === key) render();});
+      }
+    }
+    const geometry = key && road?.key === key ? road.coordinates : undefined;
+    status.textContent = roadMessage || (driving && connect.checked && points.length !== filledRows().length
+      ? 'Wähle für jeden eingegebenen Stopp einen Ort, damit er in die Straßenroute aufgenommen wird.' : '');
     preview.hidden = !points.length;
     connectField.hidden = !stops.length;
     preview.replaceChildren();
@@ -32,28 +63,37 @@ function createLocationEditor(step, activity) {
     const map = createCountryMap(country,1.8,points.map(projectPlace));
     if (!map) return;
     drawMarking(map.rect,step.area?.country === country ? step.area : undefined);
-    drawPlaceRoute(map.svg,points,connect.checked);
+    drawPlaceRoute(map.svg,points,connect.checked && (!driving || Boolean(geometry)),geometry);
     preview.append(map.svg);
   }
   connect.onchange = render;
 
-  function locationRow(input, country, initial) {
+  function locationRow(input, countryInput, initial) {
+    const country = () => countryInput.value;
     const feedback = document.createElement('div');
     feedback.className = 'place-results';
     feedback.setAttribute('aria-live','polite');
     let revision = 0;
     let lastQuery;
     let pending;
+    let timer;
     const row = {input,country,feedback,point:initial,search};
 
     function pick(place) {
-      row.point = place;
+      clearTimeout(timer);
+      ++revision;
+      const inferredCountry = !countryInput.value && place.country;
+      if (inferredCountry) countryInput.value = inferredCountry;
+      const {population, ...point} = place;
+      row.point = point;
       lastQuery = country() + ':' + input.value.trim();
       feedback.textContent = place.label || place.name;
+      if (inferredCountry) countryInput.dispatchEvent(new Event('change'));
       render();
     }
 
     async function search() {
+      clearTimeout(timer);
       const term = input.value.trim();
       const code = country();
       const signature = code + ':' + term;
@@ -70,8 +110,10 @@ function createLocationEditor(step, activity) {
           const results = await findPlaces(term,code);
           if (revision !== request) return;
           const exact = results.filter(place => searchKey(place.name) === searchKey(term));
-          if (results.length === 1 || exact.length === 1) {
-            pick(exact[0] || results[0]);
+          const cities = exact.filter(place => place.population > 0);
+          const identified = exact.length === 1 ? exact[0] : cities.length === 1 ? cities[0] : undefined;
+          if (identified || results.length === 1) {
+            pick(identified || results[0]);
             return;
           }
           feedback.replaceChildren();
@@ -98,19 +140,8 @@ function createLocationEditor(step, activity) {
       row.point = undefined;
       feedback.replaceChildren();
       render();
-      const version = revision;
-      const term = input.value.trim();
-      if (term.length < 2) return;
-      loadMajorCities().then(data => {
-        if (version !== revision) return;
-        const code = country();
-        const matches = (data[countryRegions.get(code)] || []).filter(([name,,,ascii]) =>
-          searchKey(name) === searchKey(term) || searchKey(ascii) === searchKey(term));
-        if (matches.length === 1) {
-          const [name,lat,lon] = matches[0];
-          pick({name,lat,lon,country:code});
-        }
-      });
+      clearTimeout(timer);
+      if (input.value.trim().length >= 2) timer = setTimeout(search,350);
     });
     if (initial) pick(initial);
     return row;
@@ -122,7 +153,7 @@ function createLocationEditor(step, activity) {
     const chosen = initial?.country || (!stops.length && step.origin.value) || step.country.value;
     const country = trackCountry(countryField('Land des Stopps',chosen),chosen);
     const place = planField('Weiterer Ort','text',initial?.text || initial?.name);
-    const location = locationRow(place.input,() => country.input.value,initial?.point);
+    const location = locationRow(place.input,country.input,initial?.point);
     location.row = row;
     location.countryInput = country.input;
     country.input.onchange = location.search;
@@ -139,20 +170,24 @@ function createLocationEditor(step, activity) {
   }
 
   actions.append(planAction('Weiteren Ort hinzufügen',() => addStop()),connectField);
-  block.append(actions,stopList,preview);
+  block.append(actions,stopList,status,preview);
   const old = activity?.locations || [];
   const main = old.find(entry => entry.primary);
   for (const entry of old.filter(entry => !entry.primary)) addStop(entry);
   return {
     block, render,
     renderPrimary(input) {
-      const existing = primary?.point || main?.point;
-      primary = locationRow(input,() => step.country.value,existing);
-      input.parentElement.append(primary.feedback);
+      const existing = primary ? primary.point : main?.point;
+      primary = locationRow(input,step.country,existing);
+      input.parentElement.after(primary.feedback);
       render();
     },
     countryChanged() { primary?.search();render(); },
-    async resolve() {await Promise.all([primary,...stops].map(row => row?.search()));},
+    async resolve() {
+      await Promise.all([primary,...stops].map(row => row?.search()));
+      render();
+      if (requestedKey) await pendingRoute;
+    },
     data() {
       return {
         locations:[
@@ -161,6 +196,7 @@ function createLocationEditor(step, activity) {
             text:row.input.value.trim(),country:row.countryInput.value,point:row.point
           }))
         ],
+        roadRoute:requestedKey && road?.key === requestedKey ? road : undefined,
         connectLocations:connect.checked
       };
     }

@@ -134,13 +134,19 @@ async function createMap() {
     const name = country.properties.region ? regionNames.of(country.properties.region) : english;
     const id = country.id || english;
     const polygons = country.type === 'Polygon' ? [country.arcs] : country.arcs;
+    const geometry = polygons.flatMap(polygon => polygon.map(ring => projectRing(ring.flatMap(
+      index => index < 0 ? [...arcs[~index]].reverse() : arcs[index]
+    )))).join('');
+    const existing = countryPaths.get(id);
+    if (existing) {
+      existing.setAttribute('d',existing.getAttribute('d') + geometry);
+      continue;
+    }
     const path = document.createElementNS(svgns,'path');
     path.setAttribute('class','country');
     path.dataset.country = country.id || english;
     path.setAttribute('fill-rule','evenodd');
-    path.setAttribute('d', polygons.flatMap(polygon => polygon.map(ring => projectRing(ring.flatMap(
-      index => index < 0 ? [...arcs[~index]].reverse() : arcs[index]
-    )))).join(''));
+    path.setAttribute('d',geometry);
     const title = document.createElementNS(svgns,'title');
     title.textContent = name;
     path.append(title);
