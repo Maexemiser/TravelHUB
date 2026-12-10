@@ -1,4 +1,4 @@
-:root{--main:#153f3d;--accent:#f0bb73;--paper:#dce9e2}
+:root{--main:#153f3d;--accent:#f0bb73;--paper:#dce9e2;--field-surface:color-mix(in srgb,var(--paper) 73%,white)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--main);font:1rem/1.45 system-ui,sans-serif}
 .shell{width:min(1120px,100% - 3rem);margin-inline:auto}
@@ -39,8 +39,12 @@ dialog::backdrop{background:#0b1c25a8}.close{float:right;font-size:1.5rem}
 #country{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-label,.plan-fields label{display:grid;gap:5px;font-weight:650}
 .search-label{clear:both;margin:16px 0 8px}
-input,select{font:inherit;color:inherit}
-input:not([type=checkbox]){min-width:0;width:100%;min-height:44px;padding:8px;background:#fff;border:1px solid #0005;border-radius:8px;font-weight:400}
+input,select,textarea{font:inherit;color:inherit}
+input:is(:not([type]),[type=text],[type=search],[type=email],[type=password],[type=date],[type=time],[type=number]),textarea{
+  appearance:none;min-width:0;width:100%;min-height:44px;padding:9px 12px;
+  border:0;border-radius:12px;background:var(--field-surface);
+  font-weight:400;box-shadow:none;text-shadow:none;
+}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--main);margin:0}
 #country-message:empty,#plan-status:empty,#section-copy:empty{display:none}
 #country-list{max-height:min(48dvh,420px);overflow:auto;padding:3px}
@@ -213,7 +217,7 @@ nav button[data-section=Freunde]{position:relative}
 .notes-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:none;cursor:grab}
 .notes-bar:active{cursor:grabbing}
 .notes-label{display:grid;gap:6px;margin-top:12px}
-.notes-label textarea{resize:vertical;min-height:95px;width:100%;font:inherit;color:inherit;padding:8px;border-radius:8px;border:1px solid #0005}
+.notes-label textarea{resize:vertical;min-height:95px}
 .saved-notes{white-space:pre-wrap;overflow-wrap:anywhere}
 #workspace-sync{margin-block:16px;padding:12px;border:1px solid #0003;border-radius:12px}
 #workspace-sync h3{margin:0 0 8px}
@@ -279,7 +283,6 @@ nav button[data-section=Freunde]{position:relative}
 .stat-year{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.875rem;font-weight:650}
 .stat-year select{width:auto;min-width:9rem;max-width:100%}
 
-:root{--field-surface:color-mix(in srgb,var(--paper) 73%,white)}
 select{
   appearance:none;min-width:0;width:100%;min-height:44px;padding:9px 34px 9px 12px;
   border:0;border-radius:12px;background:var(--field-surface);font-weight:550;
@@ -302,10 +305,4 @@ select:disabled{opacity:.68;cursor:default}
   select option:checked,select option:hover,select option:focus-visible{
     background:color-mix(in srgb,var(--paper) 90%,var(--main));
   }
-}
-
-#planner input:not([type=checkbox]),
-#plan-notes textarea{
-  appearance:none;border:0;border-radius:12px;padding:9px 12px;
-  background:var(--field-surface);box-shadow:none;text-shadow:none;
 }
