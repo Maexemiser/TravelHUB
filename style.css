@@ -190,3 +190,28 @@ nav button[data-section=Freunde]{position:relative}
 .profile-colors #choices{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
 .profile-colors .choice{display:grid;justify-items:center;gap:5px;text-align:center;padding:8px;font-size:.875rem}
 @media(max-width:390px){.profile-fields{grid-template-columns:1fr}}
+.plan-mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;clear:both;padding-top:12px}
+.plan-mode-grid button{min-height:52px}
+#journey-fields{clear:both;padding-top:12px}
+#journey-fields:empty{display:none}
+#plan-activities{margin-top:14px}
+#plan-activities .itinerary-step{padding:10px 12px 12px}
+.itinerary-step legend{font-weight:750}
+#new-travel-book,#book-manage{margin:10px 0}
+#travel-book{max-width:min(660px,100% - 24px)}
+#travel-book-overview{clear:both}
+#travel-book-overview p{margin:8px 0}
+#book-current{margin-top:12px}
+#book-current .plan-entry,#book-entries .plan-entry{width:100%;overflow-wrap:anywhere}
+#book-entries{display:grid;gap:8px}
+#book-page{align-self:center;font-variant-numeric:tabular-nums}
+#book-options{border:1px solid #0003;border-radius:12px;margin:12px 0;padding:10px}
+#book-options label{display:flex;align-items:flex-start;gap:8px;padding:8px 0}
+#book-options input{flex-shrink:0}
+#book-status:empty{display:none}
+#plan-notes{max-width:min(510px,100% - 24px)}
+.notes-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:none;cursor:grab}
+.notes-bar:active{cursor:grabbing}
+.notes-label{display:grid;gap:6px;margin-top:12px}
+.notes-label textarea{resize:vertical;min-height:95px;width:100%;font:inherit;color:inherit;padding:8px;border-radius:8px;border:1px solid #0005}
+.saved-notes{white-space:pre-wrap;overflow-wrap:anywhere}

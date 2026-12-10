@@ -16,13 +16,8 @@ const activities = [
 const storageKey = 'travelhub-activities';
 const plannedTab = 'Geplante Aktivitäten';
 const diaryTab = 'Tagebuch';
-const planner = select('plan-form');
-const planCountry = select('plan-country');
-const planFields = select('plan-activities');
-const planStatus = select('plan-status');
 const detail = select('activity-detail');
 const completion = select('complete-activity');
-let editedActivity;
 let openedActivity;
 
 function persistActivities(entries) {
@@ -57,100 +52,6 @@ function fieldDefinitions(type) {
   ];
 }
 
-const activityControls = activities.map(([type]) => {
-  const fieldset = document.createElement('fieldset');
-  const legend = document.createElement('legend');
-  const label = document.createElement('label');
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  label.append(checkbox, type);
-  legend.append(label);
-  const fields = document.createElement('div');
-  fields.className = 'plan-fields';
-  const inputs = new Map();
-  for (const [key, caption, inputType, placeholder] of [
-    ['name', 'Name der Aktivität', 'text'],
-    ...fieldDefinitions(type)
-  ]) {
-    const field = document.createElement('label');
-    field.textContent = caption;
-    const input = document.createElement('input');
-    input.type = inputType;
-    if (placeholder) input.placeholder = placeholder;
-    if (key === 'name') {
-      input.required = true;
-      input.className = 'activity-name';
-      field.className = 'full-field';
-      input.addEventListener('input', () => input.setCustomValidity(''));
-    }
-    inputs.set(key, input);
-    field.append(input);
-    fields.append(field);
-  }
-  const areaButton = document.createElement('button');
-  areaButton.type = 'button';
-  areaButton.className = 'secondary area-button full-field';
-  areaButton.onclick = () => {
-    if (!planCountry.reportValidity()) return;
-    openAreaPicker(planCountry.value, inputs.get('place').value, areas.get(type), area => {
-      if (area) areas.set(type, area);
-      else areas.delete(type);
-      updateAreaButtons();
-    });
-  };
-  inputs.get('place').parentElement.after(areaButton);
-
-  function toggleFields() {
-    fields.hidden = !checkbox.checked;
-    for (const input of inputs.values()) input.disabled = !checkbox.checked;
-  }
-  checkbox.addEventListener('change', () => {
-    toggleFields();
-    planStatus.textContent = '';
-  });
-  fieldset.append(legend, fields);
-  planFields.append(fieldset);
-  toggleFields();
-  return { type, fieldset, checkbox, inputs, areaButton, toggleFields };
-});
-
-const areas = new Map();
-
-function updateAreaButtons() {
-  for (const {type, areaButton} of activityControls) {
-    areaButton.textContent = areas.get(type)?.country === planCountry.value && areas.has(type)
-      ? 'Markierten Bereich ändern'
-      : 'Bereich auf der Karte markieren';
-  }
-}
-
-planCountry.addEventListener('change', updateAreaButtons);
-
-function showPlan(activity) {
-  planner.reset();
-  editedActivity = activity;
-  areas.clear();
-  if (activity?.area) areas.set(activity.type, activity.area);
-  planStatus.textContent = '';
-  planCountry.value = activity?.country || selectedCountry || '';
-  select('planner-title').textContent = activity?.completed ? 'Traum bearbeiten'
-    : activity ? 'Aktivität bearbeiten' : 'Reise planen';
-  select('planner-fields-title').hidden = Boolean(activity);
-  for (const {type, fieldset, checkbox, inputs, toggleFields} of activityControls) {
-    const match = activity?.type === type;
-    fieldset.hidden = Boolean(activity) && !match;
-    checkbox.disabled = Boolean(activity);
-    checkbox.checked = match;
-    toggleFields();
-    for (const [key, input] of inputs) {
-      input.setCustomValidity('');
-      const value = inputValue(activity, key);
-      input.value = match ? (key === 'name' ? activity.name : value) : '';
-    }
-  }
-  updateAreaButtons();
-}
-
 function inputValue(activity, key) {
   return activity?.values[key] || (key === 'startTime' ? activity?.values.time : '') || '';
 }
@@ -160,35 +61,17 @@ function showActivityList(section) {
   const description = select('section-copy');
   select('section-title').textContent = section;
   list.replaceChildren();
+  select('new-travel-book').hidden = true;
   description.textContent = copy[section] || '';
   if (section === plannedTab || section === diaryTab) {
     try {
       const entries = readActivities().filter(activity => activity.completed === (section === diaryTab));
-      if (!entries.length) description.textContent = section === diaryTab
+      const books = section === diaryTab ? readTravelBooks() : [];
+      select('new-travel-book').hidden = section !== diaryTab;
+      if (!entries.length && !books.length) description.textContent = section === diaryTab
         ? 'Hier erscheinen deine erfüllten Träume.'
         : 'Du hast noch keine Aktivitäten gespeichert.';
-      for (const activity of entries) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'plan-entry';
-        const title = document.createElement('strong');
-        title.textContent = activity.name;
-        const meta = document.createElement('span');
-        meta.textContent = activityMeta(activity);
-        button.append(title, meta);
-        button.onclick = () => {
-          select('section').close();
-          showActivity(activity);
-        };
-        if (!activity.completed) {
-          list.append(button);
-          continue;
-        }
-        const row = document.createElement('div');
-        row.className = 'dream-row';
-        row.append(button, createDreamMenu(activity));
-        list.append(row);
-      }
+      renderJournalEntries(list, entries, books);
     } catch {
       description.textContent = 'Gespeicherte Aktivitäten konnten nicht geladen werden.';
     }
@@ -210,7 +93,7 @@ function createDreamMenu(activity) {
   edit.textContent = 'Bearbeiten';
   edit.onclick = () => {
     menu.open = false;
-    select('section').close();
+    if (!select('travel-book').open) select('section').close();
     showPlan(activity);
     select('planner').showModal();
   };
@@ -237,8 +120,11 @@ function confirmDreamDeletion(activity) {
       const remaining = readActivities().filter(entry => entry.id !== activity.id || !entry.completed);
       persistActivities(remaining);
       dialog.close();
-      showActivityList(diaryTab);
-      select('section-title').focus();
+      if (select('travel-book').open) refreshTravelBook();
+      else {
+        showActivityList(diaryTab);
+        select('section-title').focus();
+      }
     } catch {
       status.textContent = 'Der Traum konnte nicht gelöscht werden. Bitte versuche es erneut.';
     }
@@ -274,65 +160,28 @@ function showActivity(activity) {
     description.textContent = type === 'date' ? displayDate(value) : value;
     list.append(term, description);
   }
+  for (const [label, value] of [
+    ['Startland', countryNames.get(activity.originCountry) || activity.originCountry],
+    ['Abschnitt', activity.phase],
+    ['Notizen', activity.notes]
+  ]) {
+    if (!value) continue;
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = value;
+    if (label === 'Notizen') description.className = 'saved-notes';
+    list.append(term, description);
+  }
   showDiaryMap(activity);
+  renderBookDetailPagination(activity);
   if (!detail.open) detail.showModal();
 }
-
-planner.addEventListener('submit', event => {
-  event.preventDefault();
-  const checked = activityControls.filter(({checkbox}) => checkbox.checked);
-  if (!checked.length) {
-    planStatus.textContent = 'Wähle mindestens eine Aktivität aus.';
-    activityControls[0].checkbox.focus();
-    return;
-  }
-  for (const {inputs} of checked) {
-    const input = inputs.get('name');
-    if (!input.value.trim()) {
-      input.setCustomValidity('Bitte gib einen Namen ein.');
-      input.reportValidity();
-      return;
-    }
-  }
-  const editing = editedActivity;
-  try {
-    let entries = readActivities();
-    const updates = checked.map(({type, inputs}) => {
-      const values = Object.fromEntries([...inputs].map(([key, input]) => [key, input.value.trim()]));
-      const {name, ...details} = values;
-      const area = areas.get(type);
-      return {
-        id: editing?.id || crypto.randomUUID(),
-        country: planCountry.value,
-        type,
-        name,
-        values: details,
-        area: area?.country === planCountry.value ? area : undefined,
-        completed: editing?.completed ?? false
-      };
-    });
-    if (editing) {
-      if (!entries.some(entry => entry.id === editing.id && entry.completed === editing.completed)) {
-        planStatus.textContent = 'Dieser Eintrag wurde inzwischen geändert oder gelöscht.';
-        return;
-      }
-      entries = entries.map(entry => entry.id === editing.id ? updates[0] : entry);
-    } else {
-      entries.push(...updates);
-    }
-    persistActivities(entries);
-    select('planner').close();
-    if (editing) showActivity(updates[0]);
-    else showActivityList(plannedTab);
-  } catch {
-    planStatus.textContent = 'Die Aktivitäten konnten auf diesem Gerät nicht gespeichert werden.';
-  }
-});
 
 function closeActivity(event) {
   event.preventDefault();
   detail.close();
-  if (!select('country-activities').open && !select('friend-diary').open) {
+  if (!select('country-activities').open && !select('friend-diary').open && !select('travel-book').open) {
     showActivityList(openedActivity.completed ? diaryTab : plannedTab);
   }
 }
@@ -354,7 +203,8 @@ completion.onchange = () => {
       : activity);
     persistActivities(entries);
     detail.close();
-    showActivityList(diaryTab);
+    if (select('travel-book').open) refreshTravelBook();
+    else showActivityList(diaryTab);
   } catch {
     completion.checked = false;
     select('detail-status').textContent = 'Die Aktivität konnte nicht ins Tagebuch verschoben werden.';

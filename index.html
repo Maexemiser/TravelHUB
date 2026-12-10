@@ -9,11 +9,13 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 <script src="map-geometry.js" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=9" defer></script>
 <script src="country-map.js?v=7" defer></script>
-<script src="planner.js?v=8" defer></script>
+<script src="planner.js?v=9" defer></script>
+<script src="travel-books.js" defer></script>
+<script src="itinerary.js" defer></script>
 <script src="country-activities.js?v=7" defer></script>
 <script src="supabase-client.js" defer></script>
 <script type="module" src="social.js?v=7"></script>
@@ -41,7 +43,7 @@
 </nav>
 </main>
 
-<dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title" tabindex="-1"></h2><p id="section-copy"></p><div id="activity-list"></div></dialog>
+<dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title" tabindex="-1"></h2><p id="section-copy"></p><button type="button" class="secondary" id="new-travel-book" hidden>Reisebuch erstellen</button><div id="activity-list"></div></dialog>
 <dialog id="countries" aria-labelledby="countries-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
 <h2 id="countries-title">Land suchen</h2>
@@ -51,13 +53,21 @@
 <dialog id="planner" aria-labelledby="planner-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
 <h2 id="planner-title">Reise planen</h2>
-<form id="plan-form">
-<label class="search-label">Land<select id="plan-country" required><option value="">Land wählen</option></select></label>
-<h3 id="planner-fields-title">Aktivitäten auswählen</h3><div id="plan-activities"></div>
-<div class="plan-actions"><button type="submit" id="save-plan" class="primary">Speichern</button></div>
+<div id="plan-modes" class="plan-mode-grid">
+<button type="button" class="secondary" data-mode="single">Einzelereignis</button>
+<button type="button" class="secondary" data-mode="combo">Kombination</button>
+<button type="button" class="secondary" data-mode="vacation">Urlaub</button>
+</div>
+<form id="plan-form" hidden>
+<div id="journey-fields"></div>
+<div class="plan-actions"><button type="button" class="secondary" id="journey-notes">Notizen</button></div>
+<div id="plan-activities"></div>
+<div class="plan-actions">
+<button type="button" class="secondary" id="add-plan-step">Abschnitt hinzufügen</button>
+<button type="submit" class="primary">Speichern</button>
+</div>
 <p id="plan-status" role="status"></p>
 </form>
-
 </dialog>
 <dialog id="activity-detail" aria-labelledby="detail-title">
 <div class="detail-body">
@@ -68,6 +78,10 @@
 <div id="detail-actions" class="plan-actions">
 <button type="button" id="edit-activity" class="secondary">Bearbeiten</button>
 <label class="complete-activity"><input type="checkbox" id="complete-activity"> Traum erfüllt</label>
+</div>
+<div class="plan-actions" id="book-detail-pagination" hidden>
+<button type="button" class="secondary" id="book-detail-prev">Vorheriger Eintrag</button>
+<button type="button" class="secondary" id="book-detail-next">Nächster Eintrag</button>
 </div>
 <p id="detail-status" role="status"></p>
 </div>
@@ -183,5 +197,32 @@
 <button type="button" class="danger" id="confirm-delete-dream">Löschen</button>
 </form>
 <p id="delete-dream-status" role="status"></p>
+</dialog>
+<dialog id="plan-notes" aria-labelledby="plan-notes-title">
+<div class="notes-bar" id="notes-handle"><h2 id="plan-notes-title">Notizen</h2><button type="button" class="secondary" id="fold-notes">Einklappen</button></div>
+<label class="notes-label">Notizen zum Entwurf<textarea id="notes-content" rows="8"></textarea></label>
+<div class="plan-actions"><button type="button" class="primary" id="save-notes">Notizen übernehmen</button></div>
+</dialog>
+<dialog id="travel-book" aria-labelledby="travel-book-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="travel-book-title"></h2>
+<p id="travel-book-meta"></p>
+<div id="travel-book-overview"></div>
+<div class="plan-actions" id="book-pagination">
+<button type="button" class="secondary" id="book-prev">Zurück</button><span id="book-page" aria-live="polite"></span><button type="button" class="secondary" id="book-next">Weiter</button>
+</div>
+<div id="book-current"></div>
+<h3>Alle Einträge</h3><div id="book-entries"></div>
+<button type="button" class="secondary" id="book-manage" hidden>Buch bearbeiten</button>
+</dialog>
+<dialog id="book-editor" aria-labelledby="book-editor-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="book-editor-title">Reisebuch</h2>
+<form id="book-form">
+<label class="search-label">Titel des Reisebuchs<input id="book-name" required maxlength="120"></label>
+<fieldset id="book-options"><legend>Abgeschlossene Einträge</legend><div></div></fieldset>
+<div class="plan-actions"><button class="primary" type="submit">Reisebuch speichern</button></div>
+<p id="book-status" role="status"></p>
+</form>
 </dialog>
 </body></html>

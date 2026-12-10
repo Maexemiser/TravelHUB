@@ -169,7 +169,6 @@ async function createMap() {
   select('map').append(svg);
   for (const {id, name, button} of land.sort((a,b) => a.name.localeCompare(b.name, 'de'))) {
     countryList.append(button);
-    select('plan-country').add(new Option(name, id));
   }
   mapState = 'ready';
   document.dispatchEvent(new Event('travelhub:map-ready'));
