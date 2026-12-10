@@ -54,6 +54,8 @@ for (const [id,label] of avatars) {
 
 export function renderProfile(record) {
   profileForm.hidden = !record;
+  homeCurrency = travelCurrencies.includes(record?.home_currency) ? record.home_currency : 'EUR';
+  populateTravelCurrencies(profileForm.elements.home_currency,homeCurrency);
   headline.textContent = record?.display_name || 'Mein Profil';
   handle.hidden = !record;
   handle.textContent = record ? '@' + record.username : '';
@@ -72,7 +74,8 @@ export function onProfileSubmit(save) {
       await save({
         username:profileForm.elements.username.value.trim(),
         display_name:profileForm.elements.display_name.value.trim(),
-        avatar:selectedAvatar
+        avatar:selectedAvatar,
+        home_currency:profileForm.elements.home_currency.value
       });
     } finally {
       button.disabled = false;

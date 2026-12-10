@@ -114,6 +114,15 @@ function refreshTravelBook() {
     line.append(title,value);
     overview.append(line);
   }
+  if (journey?.mode === 'vacation' && !currentBook.shared) {
+    const trip = readActivities().filter(entry => entry.journey?.id === currentBook.id);
+    const prices = trip.map(entry => readTravelPrice(entry.values?.price)).filter(Boolean);
+    const missing = trip.filter(entry => entry.values?.price?.trim()).length-prices.length;
+    const output = document.createElement('output');
+    output.className = 'budget-summary';
+    overview.append(output);
+    renderTravelBudget(output,prices,journey.budget,missing);
+  }
   currentPage = Math.max(0,Math.min(currentPage,entries.length - 1));
   select('book-pagination').hidden = !entries.length;
   select('book-page').textContent = (currentPage + 1) + ' / ' + entries.length;

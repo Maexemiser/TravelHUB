@@ -326,3 +326,8 @@ dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
 #map.map-zoomed,#friend-world-map.map-zoomed{touch-action:none}
 .map-zoomed svg{cursor:grab}
 .map-zoomed svg .country{cursor:grab}
+
+.profile-currency{display:grid;gap:5px;margin:0 0 12px;font-weight:650}
+.price-conversion{display:block;font-size:.82rem}
+.price-conversion:empty{display:none}
+.budget-summary{display:block;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--field-surface);font-weight:750}

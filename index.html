@@ -9,21 +9,22 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <script src="map-places.js?v=13" defer></script>
 <script src="map-geometry.js" defer></script>
 <script src="map-zoom.js?v=28" defer></script>
 <script src="app.js?v=27" defer></script>
 <script src="country-map.js?v=15" defer></script>
 <script src="account-workspace.js" defer></script>
-<script src="planner.js?v=16" defer></script>
-<script src="travel-books.js?v=27" defer></script>
+<script src="travel-budget.js?v=29" defer></script>
+<script src="planner.js?v=29" defer></script>
+<script src="travel-books.js?v=29" defer></script>
 <script src="statistics.js?v=18" defer></script>
 <script src="plan-locations.js?v=15" defer></script>
-<script src="itinerary.js?v=22" defer></script>
+<script src="itinerary.js?v=29" defer></script>
 <script src="country-activities.js?v=16" defer></script>
 <script src="supabase-client.js" defer></script>
-<script type="module" src="social.js?v=27"></script>
+<script type="module" src="social.js?v=29"></script>
 <title>TravelHUB</title>
 </head>
 <body>
@@ -140,6 +141,7 @@ Statistik
 <label>Name<input name="display_name" maxlength="64" autocomplete="name"></label>
 <label>Benutzername<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required></label>
 </div>
+<label class="profile-currency">Heimatwährung<select name="home_currency"></select></label>
 <button type="submit" class="primary">Profil speichern</button>
 </form>
 <section class="profile-colors" aria-labelledby="color-title">

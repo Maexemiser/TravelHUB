@@ -14,6 +14,31 @@ let editedActivity;
 let journeyInputs;
 let journeyNotes;
 let planSteps = [];
+let budgetField;
+let budgetPreview;
+
+function draftPrice(step) {
+  const value = step.values.get('price')?.value.trim();
+  if (!value) return null;
+  const amount = moneyAmount(value);
+  return amount === null ? null : {amount,currency:step.priceCurrency.value};
+}
+
+function refreshDraftBudget() {
+  if (!budgetPreview) return;
+  const amount = moneyAmount(budgetField.value);
+  const prices = planSteps.map(draftPrice).filter(Boolean);
+  const missing = planSteps.filter(step => step.values.get('price')?.value.trim()).length-prices.length;
+  renderTravelBudget(budgetPreview,prices,amount === null ? null : {amount,currency:homeCurrency},missing);
+}
+
+function bindMoneyInput(input) {
+  input.inputMode = 'decimal';
+  input.placeholder = '0,00';
+  input.addEventListener('input',() => {
+    input.setCustomValidity(!input.value.trim() || moneyAmount(input.value) !== null ? '' : 'Gib einen gültigen Betrag ein, zum Beispiel 49,90.');
+  });
+}
 
 function planField(label, type = 'text', value = '') {
   const wrapper = document.createElement('label');
@@ -111,12 +136,34 @@ function addPlanStep(activity, phase) {
   };
   function renderDetails(previous) {
     const before = new Map([...step.values].map(([key,input]) => [key,input.value]));
+    const previousCurrency = step.priceCurrency?.value;
     step.values.clear();
     extraFields.replaceChildren();
     if (step.type.value) {
       for (const [key,label,type,placeholder] of fieldDefinitions(step.type.value)) {
         const {wrapper,input} = planField(label,type,previous ? inputValue(previous,key) : before.get(key));
         if (placeholder) input.placeholder = placeholder;
+        if (key === 'price') {
+          const saved = readTravelPrice(input.value);
+          if (previous && saved) input.value = String(saved.amount).replace('.',',');
+          const currency = selectField('Währung',[],homeCurrency);
+          populateTravelCurrencies(currency.input,previousCurrency || saved?.currency || homeCurrency);
+          step.priceCurrency = currency.input;
+          bindMoneyInput(input);
+          const conversion = document.createElement('small');
+          conversion.className = 'price-conversion full-field';
+          conversion.setAttribute('aria-live','polite');
+          const refresh = () => {
+            showPriceConversion(conversion,draftPrice(step));
+            refreshDraftBudget();
+          };
+          input.addEventListener('input',refresh);
+          currency.input.addEventListener('change',refresh);
+          step.values.set(key,input);
+          extraFields.append(wrapper,currency.wrapper,conversion);
+          refresh();
+          continue;
+        }
         step.values.set(key,input);
         extraFields.append(wrapper);
       }
@@ -137,11 +184,13 @@ function addPlanStep(activity, phase) {
     actions.append(planAction('Abschnitt entfernen', () => {
       planSteps = planSteps.filter(item => item !== step);
       card.remove();
+      refreshDraftBudget();
       planSteps.forEach((item,index) => { item.legend.textContent = 'Abschnitt ' + (index + 1); });
     }));
   }
   card.append(legend,fields,locationEditor.block,actions);
   planSteps.push(step);
+  refreshDraftBudget();
   planSections.append(card);
 }
 
@@ -154,6 +203,7 @@ function showPlan(activity) {
   planSections.replaceChildren();
   journeyFields.replaceChildren();
   journeyNotes = '';
+  budgetField = budgetPreview = undefined;
   planSteps = [];
   planStatus.textContent = '';
   editedActivity = activity;
@@ -184,6 +234,15 @@ function startPlan(mode, activity) {
       const endDate = planField('Reiseende','date');
       Object.assign(journeyInputs,{start:start.input,finish:finish.input,startDate:startDate.input,endDate:endDate.input});
       row.append(start.wrapper,finish.wrapper,startDate.wrapper,endDate.wrapper);
+      const budget = planField('Gesamtbudget in '+homeCurrency+' (optional)');
+      budgetField = budget.input;
+      bindMoneyInput(budgetField);
+      budgetField.addEventListener('input',refreshDraftBudget);
+      budgetPreview = document.createElement('output');
+      budgetPreview.className = 'budget-summary full-field';
+      budgetPreview.setAttribute('aria-live','polite');
+      row.append(budget.wrapper,budgetPreview);
+      refreshDraftBudget();
     }
     journeyFields.append(row);
   }
@@ -231,8 +290,10 @@ itineraryForm.addEventListener('submit', async event => {
   try {
     await Promise.all(planSteps.map(step => step.locations.resolve()));
     let entries = readActivities();
+    const budget = budgetField ? moneyAmount(budgetField.value) : null;
     const journey = activeMode === 'single' ? editedActivity?.journey : {
       id:crypto.randomUUID(), mode:activeMode, notes:journeyNotes,
+      budget:budget === null ? undefined : {amount:budget,currency:homeCurrency},
       ...Object.fromEntries(Object.entries(journeyInputs).map(([key,input]) => [key,input.value.trim()]))
     };
     const updates = planSteps.map((step,index) => ({
@@ -240,7 +301,10 @@ itineraryForm.addEventListener('submit', async event => {
       country:step.country.value, originCountry:step.origin.value,
       type:step.type.value, name:step.title.value.trim(),
       phase:activeMode === 'vacation' || editedActivity?.phase ? step.phase.value : undefined,
-      values:Object.fromEntries([...step.values].map(([key,input]) => [key,input.value.trim()])),
+      values:Object.fromEntries([...step.values].map(([key,input]) => {
+        const price = key === 'price' && draftPrice(step);
+        return [key,price ? price.amount.toFixed(2)+' '+price.currency : input.value.trim()];
+      })),
       area:step.area?.country === step.country.value ? step.area : undefined,
       notes:step.notes, ...step.locations.data(), journey, order:editedActivity?.order ?? index,
       completed:editedActivity?.completed ?? false

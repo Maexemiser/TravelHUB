@@ -1,4 +1,4 @@
-import {renderProfile, onProfileSubmit} from './profile.js';
+import {renderProfile, onProfileSubmit} from './profile.js?v=29';
 import {setupFriendDiaries} from './friend-diaries.js?v=27';
 import {supabaseUrl, supabasePublishableKey} from './supabase-config.js';
 
@@ -134,7 +134,7 @@ onProfileSubmit(async fields => {
   accountStatus.textContent = '';
   try {
     const {data, error} = await client.from('travelhub_profiles').update(fields)
-      .eq('id', owner).select('username, display_name, avatar').single();
+      .eq('id', owner).select('username, display_name, avatar, home_currency').single();
     if (owner !== userId) return;
     if (error) {
       accountStatus.textContent = error.code === '23505'
@@ -188,7 +188,7 @@ async function loadAccount(session) {
     profileLoadFailed = false;
     listVersion++;
     if (userId) {
-      const {data, error} = await client.from('travelhub_profiles').select('username, display_name, avatar').maybeSingle();
+      const {data, error} = await client.from('travelhub_profiles').select('username, display_name, avatar, home_currency').maybeSingle();
       if (version !== accountVersion) return;
       if (error) throw error;
       profile = data?.username;

@@ -57,7 +57,7 @@ function fieldDefinitions(type) {
     ['date', 'Datum', 'date'],
     ['startTime', 'Startzeit', 'time'],
     ['endTime', 'Endzeit', 'time'],
-    ['price', 'Preis mit Währung', 'text', 'z. B. 35 EUR'],
+    ['price', 'Preis', 'text'],
     ['detail', extras[0], 'text'],
     ['extra', extras[1], type === 'Aufenthalt' ? 'date' : 'text']
   ];
@@ -168,7 +168,14 @@ function showActivity(activity) {
     const term = document.createElement('dt');
     term.textContent = label;
     const description = document.createElement('dd');
-    description.textContent = type === 'date' ? displayDate(value) : value;
+    const price = key === 'price' ? readTravelPrice(value) : null;
+    description.textContent = price ? formatTravelMoney(price.amount,price.currency) : type === 'date' ? displayDate(value) : value;
+    if (price && price.currency !== homeCurrency) {
+      const converted = document.createElement('small');
+      converted.className = 'price-conversion';
+      description.append(converted);
+      showPriceConversion(converted,price);
+    }
     list.append(term, description);
   }
   for (const [label, value] of [
