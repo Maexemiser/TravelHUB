@@ -20,8 +20,8 @@ h2{font-size:1.15rem;margin:0}
 .country{fill:color-mix(in srgb,var(--main) 56%,white);stroke:var(--main);stroke-width:.7;cursor:pointer;vector-effect:non-scaling-stroke}
 #map .country:hover,.country.selected{fill:var(--accent)}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 max(22px,env(safe-area-inset-bottom))}
-nav button{min-width:0;background:white;border:1px solid #0002;border-radius:18px;padding:12px 2px;font-size:.875rem;font-weight:700;display:grid;justify-items:center;gap:4px}
-nav button:hover,.theme-button:hover{border-color:var(--main)}
+nav button{min-width:0;border-radius:18px;padding:12px 2px;font-size:.875rem;font-weight:700;display:grid;justify-items:center;gap:4px}
+.theme-button:hover{border-color:var(--main)}
 nav i{display:grid;place-items:center;background:var(--accent);width:38px;height:38px;border-radius:12px;font-style:normal}
 nav svg{width:23px;height:23px}
 dialog{max-width:min(420px,100% - 32px);width:100%;max-height:80vh;border:0;border-radius:22px;padding:24px;color:var(--main);background:var(--paper)}
@@ -34,7 +34,7 @@ dialog::backdrop{background:#0b1c25a8}.close{float:right;font-size:1.5rem}
 
 
 [hidden]{display:none!important}
-.country-picker{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;max-width:70%;padding:6px 12px;border:1px solid currentColor;border-radius:20px;background:transparent;color:var(--accent);font-size:.875rem;text-align:left}
+.country-picker{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;max-width:70%;padding:6px 12px;border-radius:20px;color:var(--main);font-size:.875rem;text-align:left}
 .country-picker svg{width:18px;height:18px;flex-shrink:0}
 #country{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-label,.plan-fields label{display:grid;gap:5px;font-weight:650}
@@ -175,7 +175,7 @@ nav button[data-section=Freunde]{position:relative}
 .country-travel-area{fill-opacity:.25;stroke-width:2}
 .active-travel-area{fill-opacity:.65;stroke-width:3}
 .diary-map-pin{pointer-events:none}
-.profile-launch{display:grid;place-items:center;min-width:48px;height:48px;padding:3px;border:1px solid var(--main);border-radius:16px;background:var(--main);box-shadow:0 2px 6px #0002}
+.profile-launch{display:grid;place-items:center;min-width:48px;height:48px;padding:3px;border-radius:16px}
 .avatar-art{display:grid;place-items:center;position:relative;width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--main);font-size:1.35rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .avatar-art[data-avatar=crampons]::after{content:'';position:absolute;left:25%;right:24%;bottom:21%;height:7%;background:repeating-linear-gradient(90deg,#28434d 0 2px,transparent 2px 5px);border-top:2px solid #28434d}
 #account-dialog{max-width:min(620px,100% - 24px)}
@@ -261,8 +261,7 @@ nav button[data-section=Freunde]{position:relative}
 .stop-announcement{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .header-actions{display:flex;align-items:center;gap:8px}
-.statistics-launch{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:14px;background:transparent;font-weight:700;font-size:.875rem}
-.statistics-launch:hover{background:color-mix(in srgb,var(--main) 9%,var(--paper))}
+.statistics-launch{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:14px;font-weight:700;font-size:.875rem}
 .statistics-launch svg{width:18px;height:18px}
 #statistics{max-width:min(780px,100% - 24px);max-height:88dvh}
 #statistics-title{font:400 clamp(1.65rem,5vw,2.4rem)/1.15 Georgia,serif}
@@ -305,4 +304,8 @@ select:disabled{opacity:.68;cursor:default}
   select option:checked,select option:hover,select option:focus-visible{
     background:color-mix(in srgb,var(--paper) 90%,var(--main));
   }
+}
+
+nav button,.country-picker,.profile-launch,.statistics-launch{
+  background:var(--field-surface);border:0;box-shadow:none;text-shadow:none;
 }
