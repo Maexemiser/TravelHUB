@@ -1,5 +1,5 @@
 import {renderProfile, onProfileSubmit} from './profile.js';
-import {setupFriendDiaries} from './friend-diaries.js?v=8';
+import {setupFriendDiaries} from './friend-diaries.js?v=27';
 import {supabaseUrl, supabasePublishableKey} from './supabase-config.js';
 
 const byId = id => document.getElementById(id);

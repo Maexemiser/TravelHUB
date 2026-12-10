@@ -1,18 +1,31 @@
 const deviceKey = 'travelhub-diary-source';
 const activityKey = 'travelhub-activities';
+const diaryWriter = 'travelhub_write_diary_v3';
 
 function readDevice() {
   try { return localStorage.getItem(deviceKey); } catch { return null; }
 }
 
 function completedEntries(includeDetails) {
+  const books = readTravelBooks();
   return readActivities().filter(entry => entry.completed).map(entry => {
     const data = {
+      id: entry.id,
       name: entry.name,
       country: entry.country,
       type: activityTypeLabel(entry.type),
       date: /^\d{4}-\d{2}-\d{2}$/.test(entry.values?.date) ? entry.values.date : ''
     };
+    if (entry.journey?.title && ['combo','vacation'].includes(entry.journey.mode)) {
+      const {id,title,mode} = entry.journey;
+      data.journey = {id,title,mode};
+      data.order = entry.order ?? 0;
+    }
+    const memberships = books.flatMap(book => {
+      const order = book.entries.indexOf(entry.id);
+      return order < 0 ? [] : [{id:book.id,title:book.title,order}];
+    });
+    if (memberships.length) data.books = memberships;
     if (includeDetails) {
       data.values = {};
       for (const key of ['place','startTime','endTime','price','detail','extra']) {
@@ -25,7 +38,7 @@ function completedEntries(includeDetails) {
   });
 }
 
-function asDiaryEntry(entry) {
+function asDiaryEntry(entry,index) {
   const values = {...entry.values, date:entry.date};
   const bounds = entry.area;
   const area = bounds && bounds.country === entry.country &&
@@ -34,7 +47,7 @@ function asDiaryEntry(entry) {
     bounds.width > 0 && bounds.width <= 1000 && bounds.height > 0 && bounds.height <= 600
       ? bounds : undefined;
   const type = activityTypeLabel(entry.type);
-  return {...entry, type:activities.some(([name]) => name === type) ? type : 'Sonstige',
+  return {...entry, id:entry.id || 'shared-'+index, type:activities.some(([name]) => name === type) ? type : 'Sonstige',
     values, area, completed:true, sharedSummary:!entry.values};
 }
 
@@ -95,6 +108,13 @@ export function setupFriendDiaries(client, getProfile) {
     }
   }
 
+  async function writeDiary(params) {
+    const result = await client.rpc(diaryWriter,params);
+    if (!['PGRST202','42883'].includes(result.error?.code)) return result;
+    const entries = params.entries.map(({id,journey,order,books,...entry}) => entry);
+    return client.rpc('travelhub_write_diary_v2',{...params,entries});
+  }
+
   function scheduleSync() {
     const owner = user;
     if (!ready || !source || source !== readDevice()) return;
@@ -104,7 +124,7 @@ export function setupFriendDiaries(client, getProfile) {
         const entries = completedEntries(details);
         const snapshot = JSON.stringify(entries);
         if (snapshot === lastSnapshot) return;
-        const {data, error} = await client.rpc('travelhub_write_diary_v2', {
+        const {data, error} = await writeDiary({
           device:source, entries, write_mode:'sync', include_details:details
         });
         if (owner !== user) return;
@@ -144,7 +164,7 @@ export function setupFriendDiaries(client, getProfile) {
         const device = readDevice() || crypto.randomUUID();
         localStorage.setItem(deviceKey, device);
         const entries = completedEntries(false);
-        const {data, error} = await client.rpc('travelhub_write_diary_v2', {
+        const {data, error} = await writeDiary({
           device, entries, write_mode:'enable', include_details:false
         });
         if (owner !== user) return;
@@ -173,7 +193,7 @@ export function setupFriendDiaries(client, getProfile) {
       await queue;
       if (owner !== user) return;
       const entries = completedEntries(includeDetails);
-      const {data, error} = await client.rpc('travelhub_write_diary_v2', {
+      const {data, error} = await writeDiary({
         device:source, entries, write_mode:'change', include_details:includeDetails
       });
       if (owner !== user) return;
@@ -192,7 +212,7 @@ export function setupFriendDiaries(client, getProfile) {
   };
 
   document.addEventListener('travelhub:diary-change', scheduleSync);
-  window.addEventListener('storage', event => { if (event.key === activityKey) scheduleSync(); });
+  window.addEventListener('storage', event => { if (event.key === activityKey || event.key === travelBookKey) scheduleSync(); });
 
   document.addEventListener('travelhub:map-ready', () => {
     if (dialog.open && visibleEntries) renderFriendDiary(visibleEntries);
@@ -255,9 +275,30 @@ function renderFriendDiary(entries) {
   search.onkeydown = event => {
     if (event.key === 'Enter') results.querySelector('button')?.click();
   };
+  const groups = new Map();
+  function addGroup(kind,meta,entry,order) {
+    const key = kind+':'+meta.id;
+    if (!groups.has(key)) groups.set(key,{kind,meta,entries:[]});
+    groups.get(key).entries.push({entry,order});
+  }
+  for (const entry of diaryEntries) {
+    for (const book of entry.books || []) addGroup('book',book,entry,book.order);
+    if (!entry.books?.length && entry.journey) addGroup('journey',entry.journey,entry,entry.order);
+  }
+  for (const {kind,meta,entries} of groups.values()) {
+    const row = document.createElement('li');
+    const label = kind === 'book' ? 'Reisebuch' : modeTitles[meta.mode] || 'Reise';
+    const pages = entries.sort((a,b) => a.order-b.order).map(({entry}) => entry);
+    const open = travelEntry(meta.title,label+' · '+pages.length+(pages.length === 1 ? ' Eintrag' : ' Einträge'),
+      () => openTravelBook({kind,shared:true,title:meta.title,entries:pages,journey:kind === 'journey' ? meta : undefined}));
+    open.classList.add('friend-activity-entry');
+    row.append(open);
+    activities.append(row);
+  }
   const counts = new Map();
   for (const entry of [...diaryEntries].sort((a,b) => (b.date || '').localeCompare(a.date || ''))) {
     counts.set(entry.country, (counts.get(entry.country) || 0) + 1);
+    if (entry.journey || entry.books?.length) continue;
     const row = document.createElement('li');
     const name = document.createElement('strong');
     const meta = document.createElement('span');
@@ -278,12 +319,14 @@ function renderFriendDiary(entries) {
   if (world) {
     const svg = world.cloneNode(true);
     svg.removeAttribute('preserveAspectRatio');
+    svg.setAttribute('viewBox','0 0 1000 476');
     for (const path of svg.querySelectorAll('.country')) {
       path.classList.remove('selected');
       path.onclick = () => openCountry(path.dataset.country);
     }
     map.append(svg);
   }
+  const badges = [];
   for (const [country,count] of [...counts].sort((a,b) =>
     (countryNames.get(a[0]) || a[0]).localeCompare(countryNames.get(b[0]) || b[0],'de'))) {
     const label = (countryNames.get(country) || country) + ': ' + count;
@@ -308,8 +351,15 @@ function renderFriendDiary(entries) {
     badge.onclick = () => openCountry(country);
     badge.title = label;
     badge.textContent = count;
-    badge.style.left = (box.x + box.width / 2) / 10 + '%';
-    badge.style.top = (box.y + box.height / 2) / 4.76 + '%';
+    badges.push({badge,x:box.x+box.width/2,y:box.y+box.height/2});
     map.append(badge);
   }
+  const svg = map.querySelector('svg');
+  if (svg) attachMapZoom(map,svg,view => {
+    for (const {badge,x,y} of badges) {
+      badge.hidden = x<view.x || x>view.x+view.width || y<view.y || y>view.y+view.height;
+      badge.style.left = (x-view.x)/view.width*100+'%';
+      badge.style.top = (y-view.y)/view.height*100+'%';
+    }
+  });
 }

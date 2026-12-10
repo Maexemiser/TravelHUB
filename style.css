@@ -316,3 +316,11 @@ dialog :is(.close,.theme-button,.choice,.secondary,.danger,.plan-entry,.avatar-c
 dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
   background:color-mix(in srgb,var(--paper) 86%,var(--main));
 }
+
+#map{position:relative}
+#friend-world-map{overflow:hidden}
+.map-zoom{position:absolute;z-index:2;right:8px;top:8px;display:grid;gap:4px}
+.map-zoom button{width:42px;height:42px;border:0;border-radius:10px;background:var(--field-surface);color:var(--main);font-size:1.2rem;font-weight:700;box-shadow:none}
+.map-zoom button:disabled{opacity:.55;cursor:default}
+.map-zoomed svg{touch-action:none;cursor:grab}
+.map-zoomed svg .country{cursor:grab}

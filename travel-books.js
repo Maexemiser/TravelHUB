@@ -74,6 +74,7 @@ function openTravelBook(book) {
 }
 
 function bookData() {
+  if (currentBook.shared) return currentBook;
   const all = readActivities();
   if (currentBook.kind === 'book') {
     const book = readTravelBooks().find(entry => entry.id === currentBook.id);
@@ -136,7 +137,7 @@ function refreshTravelBook() {
       refreshTravelBook();
       showActivity(entry);
     });
-    if (entry.completed) {
+    if (entry.completed && !currentBook.shared) {
       const row = document.createElement('div');
       row.className = 'dream-row';
       row.append(button,createDreamMenu(entry));
@@ -167,6 +168,7 @@ function renderBookDetailPagination(activity) {
 }
 
 bookDialog.addEventListener('close', () => {
+  if (currentBook?.shared) {currentBook = undefined;return;}
   const section = select('section-title').textContent;
   if (section === diaryTab || section === plannedTab) showActivityList(section);
 });
@@ -248,7 +250,10 @@ select('book-form').addEventListener('submit',event => {
     const before = books.findIndex(book => book.id === id);
     if (before < 0) books.push(updated);
     else books[before] = updated;
-    if (!accountWorkspace.write('book',books)) localStorage.setItem(travelBookKey, JSON.stringify(books));
+    if (!accountWorkspace.write('book',books)) {
+      localStorage.setItem(travelBookKey, JSON.stringify(books));
+      document.dispatchEvent(new Event('travelhub:diary-change'));
+    }
     bookEditor.close();
     showActivityList(diaryTab);
     openTravelBook({kind:'book',id});

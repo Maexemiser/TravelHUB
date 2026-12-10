@@ -174,6 +174,7 @@ async function createMap() {
     land.push({id, name, button, search: searchKey(name + ' ' + english)});
   }
   select('map').append(svg);
+  attachMapZoom(select('map'),svg);
   for (const {id, name, button} of land.sort((a,b) => a.name.localeCompare(b.name, 'de'))) {
     countryList.append(button);
   }
