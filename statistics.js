@@ -1,4 +1,5 @@
 const statisticsDialog = select('statistics');
+const statisticsYear = select('statistics-year');
 const statisticNumber = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
 const travelTransport = new Map([
   ['Roadtrip','Auto'], ['Mietwagen','Auto'],
@@ -71,22 +72,38 @@ function statisticList(title,counts,empty) {
   return section;
 }
 
+function travelActivityYear(entry) {
+  const date = entry.values?.date;
+  return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.slice(0,4) : 'undated';
+}
+
 function renderTravelStatistics() {
   const content = select('statistics-content');
   const status = select('statistics-status');
   content.replaceChildren();
   status.textContent = '';
   try {
-    const stats = summarizeTravel(readActivities());
+    const completed = readActivities().filter(entry => entry.completed);
+    const years = new Set(completed.map(travelActivityYear));
+    const selected = statisticsYear.value;
+    statisticsYear.replaceChildren(new Option('Alle Jahre',''));
+    for (const year of [...years].filter(year => year !== 'undated').sort().reverse()) {
+      statisticsYear.add(new Option(year,year));
+    }
+    if (years.has('undated')) statisticsYear.add(new Option('Ohne Datum','undated'));
+    statisticsYear.value = years.has(selected) ? selected : '';
+    const period = statisticsYear.value;
+    const visibleEntries = period ? completed.filter(entry => travelActivityYear(entry) === period) : completed;
+    const stats = summarizeTravel(visibleEntries);
     const minutes = Math.round(stats.roadSeconds/60);
     const metrics = [
       ['Besuchte Länder',statisticNumber.format(stats.countries.size)],
       ['Erfüllte Aktivitäten',statisticNumber.format(stats.completed)],
       ['Roadtrips',statisticNumber.format(stats.roadtrips)],
       ['Roadtrip-Strecke',stats.recordedRoutes ? statisticNumber.format(stats.roadMeters/1000)+' km' : '–'],
-      ['Geschätzte Fahrzeit',stats.recordedRoutes ? Math.floor(minutes/60)+' Std. '+minutes%60+' Min.' : '–'],
-      ['Reisebücher',statisticNumber.format(readTravelBooks().length)]
+      ['Geschätzte Fahrzeit',stats.recordedRoutes ? Math.floor(minutes/60)+' Std. '+minutes%60+' Min.' : '–']
     ];
+    if (!period) metrics.push(['Reisebücher',statisticNumber.format(readTravelBooks().length)]);
     const overview = statisticElement('dl',null,'stat-overview');
     for (const [label,value] of metrics) {
       const tile = statisticElement('div',null,'stat-tile');
@@ -95,11 +112,13 @@ function renderTravelStatistics() {
     }
     const panels = statisticElement('div',null,'stat-panels');
     panels.append(
-      statisticList('Aktivitäten',stats.types,'Im Tagebuch sind noch keine erfüllten Aktivitäten gespeichert.'),
-      statisticList('Verkehrsmittel',stats.transport,'Im Tagebuch sind noch keine Transportaktivitäten gespeichert.'),
-      statisticList('Einträge pro Land',stats.countries,'Im Tagebuch sind noch keine besuchten Länder erfasst.')
+      statisticList('Aktivitäten',stats.types,'Keine erfüllten Aktivitäten für diesen Zeitraum.'),
+      statisticList('Verkehrsmittel',stats.transport,'Keine Transportaktivitäten für diesen Zeitraum.'),
+      statisticList('Einträge pro Land',stats.countries,'Keine besuchten Länder für diesen Zeitraum.')
     );
-    status.textContent = 'Die Auswertung beruht auf deinen erfüllten Aktivitäten im Tagebuch.';
+    status.textContent = period === 'undated' ? 'Erfüllte Aktivitäten ohne eingetragenes Datum.' :
+      period ? 'Erfüllte Aktivitäten mit Aktivitätsdatum im Jahr '+period+'.' :
+        'Die Auswertung beruht auf deinen erfüllten Aktivitäten im Tagebuch.';
     content.append(overview);
     if (stats.recordedRoutes < stats.roadtrips) {
       content.append(statisticElement('p',
@@ -111,6 +130,8 @@ function renderTravelStatistics() {
     status.textContent = 'Die Statistik konnte nicht geladen werden.';
   }
 }
+
+statisticsYear.onchange = renderTravelStatistics;
 
 select('statistics-button').onclick = () => {
   renderTravelStatistics();

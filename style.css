@@ -276,3 +276,5 @@ nav button[data-section=Freunde]{position:relative}
 .stat-bar::before{content:"";display:block;width:var(--share);height:100%;background:var(--main)}
 @media(max-width:600px){.stat-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-panels{grid-template-columns:1fr}}
 @media(max-width:360px){.statistics-launch{padding-inline:7px}.statistics-launch svg{display:none}}
+.stat-year{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.875rem;font-weight:650}
+.stat-year select{font:inherit;color:inherit;background:var(--paper);border:1px solid currentColor;border-radius:9px;padding:7px 10px;min-height:40px}
