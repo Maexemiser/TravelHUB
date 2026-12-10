@@ -331,3 +331,9 @@ dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
 .price-conversion{display:block;font-size:.82rem}
 .price-conversion:empty{display:none}
 .budget-summary{display:block;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--field-surface);font-weight:750}
+.budget-editor{margin:0 0 14px}
+.budget-editor summary{width:fit-content;padding:9px 12px;border-radius:12px;background:var(--field-surface);cursor:pointer;font-weight:650}
+.budget-editor form{display:grid;justify-items:start;gap:8px;margin-top:8px}
+.budget-editor label{display:grid;gap:4px;width:min(100%,300px)}
+.budget-editor p{margin:0}
+.budget-editor p:empty{display:none}

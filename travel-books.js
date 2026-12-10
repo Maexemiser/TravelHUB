@@ -87,6 +87,62 @@ function bookData() {
   return {title:journey?.title || 'Reiseplan',entries,journey};
 }
 
+function vacationBudgetEditor(journey) {
+  const panel = document.createElement('details');
+  panel.className = 'budget-editor';
+  const toggle = document.createElement('summary');
+  toggle.textContent = journey.budget ? 'Gesamtbudget ändern' : 'Gesamtbudget hinzufügen';
+  const form = document.createElement('form');
+  const label = document.createElement('label');
+  label.textContent = 'Gesamtbudget in '+homeCurrency;
+  const input = document.createElement('input');
+  input.type = 'text';
+  bindMoneyInput(input);
+  const hint = document.createElement('small');
+  hint.textContent = 'Ein leeres Feld entfernt das Budget.';
+  label.append(input,hint);
+  const status = document.createElement('p');
+  status.setAttribute('role','status');
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.className = 'primary';
+  save.textContent = 'Budget speichern';
+  const currency = homeCurrency;
+  if (journey.budget) {
+    input.disabled = save.disabled = true;
+    convertTravelMoney(journey.budget,currency).then(amount => {
+      input.value = String(Math.round(amount*100)/100).replace('.',',');
+      save.disabled = false;
+    }).catch(() => {
+      status.textContent = 'Das bisherige Budget konnte nicht umgerechnet werden.';
+      input.addEventListener('input',() => {save.disabled = !input.value.trim();},{once:true});
+    }).finally(() => {input.disabled = false;});
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    const amount = moneyAmount(input.value);
+    if (save.disabled || (amount === null && input.value.trim())) return;
+    try {
+      const entries = readActivities();
+      const trip = entries.filter(entry => entry.journey?.id === journey.id && entry.journey.mode === 'vacation');
+      if (!trip.length || trip.some(entry => !accountWorkspace.sameRecord(entry.journey.budget ?? null,journey.budget ?? null))) {
+        status.textContent = 'Das Budget wurde inzwischen geändert. Öffne den Urlaub erneut.';
+        return;
+      }
+      const budget = amount === null ? undefined : {amount,currency};
+      persistActivities(entries.map(entry => entry.journey?.id === journey.id
+        ? {...entry,journey:{...entry.journey,budget}} : entry));
+      refreshTravelBook();
+      select('travel-book-overview').querySelector('.budget-editor summary')?.focus();
+    } catch {
+      status.textContent = 'Das Budget konnte nicht gespeichert werden.';
+    }
+  };
+  form.append(label,save,status);
+  panel.append(toggle,form);
+  return panel;
+}
+
 function refreshTravelBook() {
   if (!currentBook) return;
   const {title,entries,book,journey} = bookData();
@@ -120,7 +176,7 @@ function refreshTravelBook() {
     const missing = trip.filter(entry => entry.values?.price?.trim()).length-prices.length;
     const output = document.createElement('output');
     output.className = 'budget-summary';
-    overview.append(output);
+    overview.append(output,vacationBudgetEditor(journey));
     renderTravelBudget(output,prices,journey.budget,missing);
   }
   currentPage = Math.max(0,Math.min(currentPage,entries.length - 1));
