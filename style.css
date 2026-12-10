@@ -281,18 +281,21 @@ nav button[data-section=Freunde]{position:relative}
 
 select{
   --select-surface:color-mix(in srgb,var(--paper) 73%,white);
-  min-width:0;width:100%;min-height:44px;padding:9px 12px;
+  appearance:none;min-width:0;width:100%;min-height:44px;padding:9px 34px 9px 12px;
   border:0;border-radius:12px;background:var(--select-surface);font-weight:550;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23374048' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position:right 12px center;background-size:16px;background-repeat:no-repeat;
+  box-shadow:none;text-shadow:none;
   cursor:pointer;
 }
-select:hover:not(:disabled){background:color-mix(in srgb,var(--paper) 60%,white)}
 select:disabled{opacity:.68;cursor:default}
 @supports (appearance:base-select){
   select,select::picker(select){appearance:base-select}
+  select{padding-inline-end:12px;background-image:none}
   select::picker(select){
     margin-block:5px;padding:4px;
     color:var(--main);background:var(--select-surface);border:0;border-radius:12px;
-    box-shadow:0 6px 20px color-mix(in srgb,var(--main) 20%,transparent);
+    box-shadow:none;text-shadow:none;
   }
   select::picker-icon{margin-inline-start:auto;padding-inline-start:8px;opacity:.75}
   select option{padding:9px 10px;border-radius:8px}
