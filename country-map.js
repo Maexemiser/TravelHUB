@@ -80,29 +80,33 @@ function showDiaryMap(activity) {
     positionActivityPin(pin, map.svg.viewBox.baseVal, point);
     wrapper.append(pin);
   }
+  const summary = document.createElement('div');
+  summary.className = 'road-summary';
   if (locations.length) {
     const driving = activity.type === 'Roadtrip';
-    const road = driving && activity.roadRoute?.key === roadRouteKey(locations) ? activity.roadRoute.coordinates : undefined;
-    drawPlaceRoute(map.svg,locations,activity.connectLocations && (!driving || Boolean(road)),road);
-    if (driving && activity.connectLocations && !road && locations.length >= 2 &&
+    const road = driving && activity.roadRoute?.key === roadRouteKey(locations) ? activity.roadRoute : undefined;
+    drawPlaceRoute(map.svg,locations,activity.connectLocations && (!driving || Boolean(road)),road?.coordinates);
+    showRoadSummary(summary,locations,activity.connectLocations ? road : undefined);
+    if (driving && activity.connectLocations && !road?.legs && locations.length >= 2 &&
         locations.length === activity.locations.length) {
       const status = document.createElement('span');
       status.textContent = ' · Straßenroute wird berechnet …';
       caption.append(status);
-      fetchRoadRoute(locations).then(coordinates => {
-        if (!coordinates) {
+      fetchRoadRoute(locations).then(route => {
+        if (!route) {
           status.textContent = ' · Keine durchgehende Straßenroute gefunden.';
           return;
         }
         map.svg.querySelector('.place-route-layer')?.remove();
-        drawPlaceRoute(map.svg,locations,true,coordinates);
+        drawPlaceRoute(map.svg,locations,true,route.coordinates);
+        showRoadSummary(summary,locations,route);
         status.remove();
       }).catch(() => {status.textContent = ' · Straßenrouting gerade nicht erreichbar.';});
     }
     caption.append(' · ' + locations.map(place => place.name).join(' → '));
   }
   drawMajorCities(map.svg,activity.country);
-  figure.append(wrapper, caption);
+  figure.append(wrapper, caption, summary);
 }
 
 function openAreaPicker(country, place, existing, save) {

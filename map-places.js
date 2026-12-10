@@ -1,6 +1,6 @@
 let majorCities;
 function loadMajorCities() {
-  majorCities ??= fetch('major-cities.json').then(response => {
+  majorCities ??= fetch('major-cities.json?v=13').then(response => {
     if (!response.ok) throw new Error('Städtedaten fehlen');
     return response.json();
   }).catch(() => ({}));
@@ -140,7 +140,11 @@ function fetchRoadRoute(points) {
       if (!response.ok || route?.legs?.length !== points.length-1 || !route.geometry?.coordinates?.length) {
         throw new Error('Straßenrouting nicht verfügbar');
       }
-      return route.geometry.coordinates;
+      const legs = route.legs.map(({duration,distance}) => ({duration,distance}));
+      if (!legs.every(leg => Number.isFinite(leg.duration) && Number.isFinite(leg.distance))) {
+        throw new Error('Etappendaten fehlen');
+      }
+      return {key,coordinates:route.geometry.coordinates,legs};
     }).catch(error => {
       roadRoutes.delete(key);
       throw error;
@@ -149,4 +153,39 @@ function fetchRoadRoute(points) {
     roadRoutes.set(key,pending);
   }
   return roadRoutes.get(key);
+}
+
+function showRoadSummary(container, points, route) {
+  container.replaceChildren();
+  if (route?.legs?.length !== points.length-1 || !route.legs.length) return;
+  const heading = document.createElement('h3');
+  heading.textContent = 'Fahrstrecke und geschätzte Fahrzeit';
+  const list = document.createElement('ul');
+  const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
+  function measure({distance,duration}) {
+    const minutes = Math.round(duration / 60);
+    const hours = Math.floor(minutes / 60);
+    const time = hours ? hours + ' Std. ' + minutes % 60 + ' Min.' : minutes + ' Min.';
+    return number.format(distance / 1000) + ' km · ' + time;
+  }
+  let duration = 0;
+  let distance = 0;
+  route.legs.forEach((leg,index) => {
+    const item = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = points[index].name + ' → ' + points[index+1].name;
+    const value = document.createElement('span');
+    value.textContent = measure(leg);
+    item.append(label,value);
+    list.append(item);
+    duration += leg.duration;
+    distance += leg.distance;
+  });
+  const total = document.createElement('p');
+  const label = document.createElement('strong');
+  label.textContent = 'Gesamt';
+  const value = document.createElement('strong');
+  value.textContent = measure({distance,duration});
+  total.append(label,value);
+  container.append(heading,list,total);
 }

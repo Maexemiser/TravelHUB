@@ -242,3 +242,10 @@ nav button[data-section=Freunde]{position:relative}
 .road-route-line{stroke-dasharray:none}
 .route-status:empty{display:none}
 .route-status{margin:0;font-size:.875rem}
+.road-summary{margin-top:10px;font-size:.875rem;text-align:left}
+.road-summary:empty{display:none}
+.road-summary h3{margin:0 0 6px;font-size:inherit}
+.road-summary ul{list-style:none;padding:0;margin:0}
+.road-summary li,.road-summary p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:5px 0}
+.road-summary li span:last-child,.road-summary p strong:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.road-summary p{margin:4px 0 0;border-top:1px solid currentColor}

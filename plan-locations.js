@@ -19,6 +19,8 @@ function createLocationEditor(step, activity) {
   const status = document.createElement('p');
   status.className = 'route-status';
   status.setAttribute('role','status');
+  const summary = document.createElement('div');
+  summary.className = 'road-summary';
   const stops = [];
   let requestedKey;
   let road = activity?.roadRoute;
@@ -41,12 +43,12 @@ function createLocationEditor(step, activity) {
     if (key !== requestedKey) {
       requestedKey = key;
       roadMessage = '';
-      if (key && road?.key !== key) {
+      if (key && (road?.key !== key || !road.legs)) {
         roadMessage = 'Straßenroute wird berechnet …';
-        pendingRoute = fetchRoadRoute(points).then(coordinates => {
+        pendingRoute = fetchRoadRoute(points).then(route => {
           if (requestedKey !== key) return;
-          road = coordinates ? {key,coordinates} : undefined;
-          roadMessage = coordinates ? '' : 'Keine durchgehende Straßenroute für diese Stopps gefunden.';
+          road = route || undefined;
+          roadMessage = route ? '' : 'Keine durchgehende Straßenroute für diese Stopps gefunden.';
         }).catch(() => {
           if (requestedKey === key) roadMessage = 'Straßenrouting gerade nicht erreichbar. Erneut aktivieren, um es noch einmal zu versuchen.';
         }).then(() => {if (requestedKey === key) render();});
@@ -55,6 +57,7 @@ function createLocationEditor(step, activity) {
     const geometry = key && road?.key === key ? road.coordinates : undefined;
     status.textContent = roadMessage || (driving && connect.checked && points.length !== filledRows().length
       ? 'Wähle für jeden eingegebenen Stopp einen Ort, damit er in die Straßenroute aufgenommen wird.' : '');
+    showRoadSummary(summary,points,key && road?.key === key ? road : undefined);
     preview.hidden = !points.length;
     connectField.hidden = !stops.length;
     preview.replaceChildren();
@@ -170,7 +173,7 @@ function createLocationEditor(step, activity) {
   }
 
   actions.append(planAction('Weiteren Ort hinzufügen',() => addStop()),connectField);
-  block.append(actions,stopList,status,preview);
+  block.append(actions,stopList,status,preview,summary);
   const old = activity?.locations || [];
   const main = old.find(entry => entry.primary);
   for (const entry of old.filter(entry => !entry.primary)) addStop(entry);
