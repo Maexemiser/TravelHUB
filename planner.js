@@ -167,6 +167,7 @@ function showActivity(activity) {
   for (const [label, value] of [
     ['Startland', countryNames.get(activity.originCountry) || activity.originCountry],
     ['Abschnitt', activity.phase],
+    ['Weitere Orte', (activity.locations || []).filter(location => !location.primary).map(location => location.text).join(' → ')],
     ['Notizen', activity.notes]
   ]) {
     if (!value) continue;

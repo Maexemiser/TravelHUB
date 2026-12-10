@@ -17,8 +17,9 @@ function groupActivityPoints(entries, viewWidth) {
   const radius = Math.min(viewWidth * .065, 4);
   for (const {point, activity} of entries) {
     const group = groups.find(({anchor}) => Math.hypot(anchor.x - point.x, anchor.y - point.y) <= radius);
-    if (group) group.activities.push(activity);
-    else groups.push({anchor:point, activities:[activity]});
+    if (group) {
+      if (!group.activities.includes(activity)) group.activities.push(activity);
+    } else groups.push({anchor:point, activities:[activity]});
   }
   return groups;
 }
@@ -49,15 +50,20 @@ function openCountryActivities(country, sharedEntries) {
   const unmarkedSection = select('unmarked-activities');
   select('country-activities-title').textContent = countryNames.get(country);
   mapContainer.replaceChildren();
+  const cityList = select('country-city-list');
+  cityList.textContent = '';
   status.textContent = '';
   pinSection.hidden = true;
   unmarkedSection.hidden = true;
   let marked = [];
   const unmarked = [];
   try {
-    const entries = (sharedEntries ?? readActivities()).filter(activity => activity.completed && activity.country === country);
+    const entries = (sharedEntries ?? readActivities()).filter(activity => activity.completed &&
+      (activity.country === country || activityLocations(activity).some(place => place.country === country)));
     marked = entries.flatMap(activity => {
-      const point = activityPoint(activity);
+      const locations = activityLocations(activity).filter(place => place.country === country);
+      if (locations.length) return locations.map(place => ({point:projectPlace(place),activity}));
+      const point = activity.country === country ? activityPoint(activity) : undefined;
       if (point) return [{point, activity}];
       unmarked.push(activity);
       return [];
@@ -70,8 +76,12 @@ function openCountryActivities(country, sharedEntries) {
   if (map) {
     drawMarking(map.rect);
     mapContainer.append(map.svg);
+    drawMajorCities(map.svg,country).then(names => {
+      if (mapContainer.contains(map.svg)) cityList.textContent = names.join(' · ');
+    });
     const view = map.svg.viewBox.baseVal;
-    const areas = new Map(marked.map(({activity}) => {
+    const areaEntries = new Set(marked.map(({activity}) => activity));
+    const areas = new Map([...areaEntries].filter(activity => activity.country === country && activityPoint(activity)).map(activity => {
       const area = map.rect.cloneNode();
       area.classList.add('visible-travel-area','country-travel-area');
       drawMarking(area, activity.area);

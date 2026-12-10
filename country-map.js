@@ -54,7 +54,10 @@ function showDiaryMap(activity) {
     {x:activity.area.x, y:activity.area.y},
     {x:activity.area.x + activity.area.width, y:activity.area.y + activity.area.height}
   ] : [];
-  const map = activity.completed && createCountryMap(activity.country, 1, frame);
+  const locations = activityLocations(activity);
+  frame.push(...locations.map(projectPlace));
+  const map = (activity.completed || point || locations.length) && createCountryMap(activity.country, 1, frame);
+  select('activity-detail').classList.toggle('diary-detail',Boolean(map));
   figure.hidden = !map;
   if (!map) return;
   const caption = document.createElement('figcaption');
@@ -65,6 +68,9 @@ function showDiaryMap(activity) {
   drawMarking(map.rect, point && activity.area);
   if (point) {
     map.rect.classList.add('visible-travel-area');
+    caption.append(' · Markierter Aktivitätsbereich');
+  }
+  if (point && !locations.length) {
     const pin = document.createElement('span');
     pin.className = 'activity-pin diary-map-pin';
     pin.setAttribute('aria-hidden', 'true');
@@ -73,8 +79,12 @@ function showDiaryMap(activity) {
     pin.append(marker);
     positionActivityPin(pin, map.svg.viewBox.baseVal, point);
     wrapper.append(pin);
-    caption.append(' · Markierter Aktivitätsbereich');
   }
+  if (locations.length) {
+    drawPlaceRoute(map.svg,locations,activity.connectLocations);
+    caption.append(' · ' + locations.map(place => place.name).join(' → '));
+  }
+  drawMajorCities(map.svg,activity.country);
   figure.append(wrapper, caption);
 }
 
@@ -94,6 +104,7 @@ function openAreaPicker(country, place, existing, save) {
 
   select('area-title').textContent = place ? place + ' · ' + countryName : 'Bereich in ' + countryName + ' markieren';
   select('area-map').replaceChildren(svg);
+  drawMajorCities(svg,country);
 
   function update() {
     drawMarking(rect, candidate || area);

@@ -76,6 +76,7 @@ document.querySelectorAll('nav button').forEach((button, index) => {
 });
 
 const countryNames = new Map();
+const countryRegions = new Map();
 const countryPaths = new Map();
 const countryList = select('country-list');
 const countrySearch = select('country-search');
@@ -114,9 +115,7 @@ countrySearch.addEventListener('keydown', event => {
 });
 
 async function createMap() {
-  const response = await fetch('world.json');
-  if (!response.ok) throw new Error('Kartendaten fehlen.');
-  const world = await response.json();
+  const world = await loadWorldBoundaries();
   const { scale, translate } = world.transform;
   const arcs = world.arcs.map(arc => {
     let x = 0, y = 0;
@@ -157,6 +156,7 @@ async function createMap() {
     path.onclick = activate;
     svg.append(path);
     countryNames.set(id, name);
+    if (country.properties.region) countryRegions.set(id, country.properties.region);
     countryPaths.set(id, path);
     const button = document.createElement('button');
     button.textContent = name;

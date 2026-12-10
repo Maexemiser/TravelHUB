@@ -92,6 +92,8 @@ function addPlanStep(activity, phase) {
   fields.append(typeField.wrapper,title.wrapper,origin.wrapper,destination.wrapper);
   const step = {card,legend,type:typeField.input,phase:phaseField.input,title:title.input,
     country:destination.input,origin:origin.input,values:new Map(),area:activity?.area,notes:activity?.notes || ''};
+  const locationEditor = createLocationEditor(step,activity);
+  step.locations = locationEditor;
   const extraFields = document.createElement('div');
   extraFields.className = 'plan-fields full-field';
   const areaButton = planAction('Bereich auf der Karte markieren', () => {
@@ -99,6 +101,7 @@ function addPlanStep(activity, phase) {
     openAreaPicker(step.country.value, step.values.get('place').value, step.area, area => {
       step.area = area;
       updateArea();
+      locationEditor.render();
     });
   });
   const updateArea = () => {
@@ -117,11 +120,13 @@ function addPlanStep(activity, phase) {
         step.values.set(key,input);
         extraFields.append(wrapper);
       }
+      locationEditor.renderPrimary(step.values.get('place'));
     }
+    locationEditor.block.hidden = !step.type.value;
     updateArea();
   }
   typeField.input.onchange = () => renderDetails();
-  step.country.onchange = updateArea;
+  step.country.onchange = () => {updateArea();locationEditor.countryChanged();};
   renderDetails(activity);
   fields.append(extraFields);
   const actions = document.createElement('div');
@@ -135,7 +140,7 @@ function addPlanStep(activity, phase) {
       planSteps.forEach((item,index) => { item.legend.textContent = 'Abschnitt ' + (index + 1); });
     }));
   }
-  card.append(legend,fields,actions);
+  card.append(legend,fields,locationEditor.block,actions);
   planSteps.push(step);
   planSections.append(card);
 }
@@ -204,7 +209,7 @@ select('journey-notes').onclick = () => {
   }
 };
 
-itineraryForm.addEventListener('submit', event => {
+itineraryForm.addEventListener('submit', async event => {
   event.preventDefault();
   const minimum = activeMode === 'combo' ? 2 : 1;
   if (planSteps.length < minimum) {
@@ -220,7 +225,11 @@ itineraryForm.addEventListener('submit', event => {
     planStatus.textContent = 'Das Reiseende muss am oder nach dem Reisebeginn liegen.';
     return;
   }
+  const saveButton = itineraryForm.querySelector('button[type=submit]');
+  if (saveButton.disabled) return;
+  saveButton.disabled = true;
   try {
+    await Promise.all(planSteps.map(step => step.locations.resolve()));
     let entries = readActivities();
     const journey = activeMode === 'single' ? editedActivity?.journey : {
       id:crypto.randomUUID(), mode:activeMode, notes:journeyNotes,
@@ -233,7 +242,7 @@ itineraryForm.addEventListener('submit', event => {
       phase:activeMode === 'vacation' || editedActivity?.phase ? step.phase.value : undefined,
       values:Object.fromEntries([...step.values].map(([key,input]) => [key,input.value.trim()])),
       area:step.area?.country === step.country.value ? step.area : undefined,
-      notes:step.notes, journey, order:editedActivity?.order ?? index,
+      notes:step.notes, ...step.locations.data(), journey, order:editedActivity?.order ?? index,
       completed:editedActivity?.completed ?? false
     }));
     if (editedActivity) {
@@ -252,6 +261,8 @@ itineraryForm.addEventListener('submit', event => {
     } else showActivityList(plannedTab);
   } catch {
     planStatus.textContent = 'Der Plan konnte auf diesem Gerät nicht gespeichert werden.';
+  } finally {
+    saveButton.disabled = false;
   }
 });
 
