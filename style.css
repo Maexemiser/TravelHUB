@@ -40,7 +40,7 @@ dialog::backdrop{background:#0b1c25a8}.close{float:right;font-size:1.5rem}
 .search-label,.plan-fields label{display:grid;gap:5px;font-weight:650}
 .search-label{clear:both;margin:16px 0 8px}
 input,select{font:inherit;color:inherit}
-input:not([type=checkbox]),select{min-width:0;width:100%;min-height:44px;padding:8px;background:#fff;border:1px solid #0005;border-radius:8px;font-weight:400}
+input:not([type=checkbox]){min-width:0;width:100%;min-height:44px;padding:8px;background:#fff;border:1px solid #0005;border-radius:8px;font-weight:400}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--main);margin:0}
 #country-message:empty,#plan-status:empty,#section-copy:empty{display:none}
 #country-list{max-height:min(48dvh,420px);overflow:auto;padding:3px}
@@ -277,4 +277,26 @@ nav button[data-section=Freunde]{position:relative}
 @media(max-width:600px){.stat-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-panels{grid-template-columns:1fr}}
 @media(max-width:360px){.statistics-launch{padding-inline:7px}.statistics-launch svg{display:none}}
 .stat-year{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.875rem;font-weight:650}
-.stat-year select{font:inherit;color:inherit;background:var(--paper);border:1px solid currentColor;border-radius:9px;padding:7px 10px;min-height:40px}
+.stat-year select{width:auto;min-width:9rem;max-width:100%}
+
+select{
+  --select-surface:color-mix(in srgb,var(--paper) 73%,white);
+  min-width:0;width:100%;min-height:44px;padding:9px 12px;
+  border:0;border-radius:12px;background:var(--select-surface);font-weight:550;
+  cursor:pointer;
+}
+select:hover:not(:disabled){background:color-mix(in srgb,var(--paper) 60%,white)}
+select:disabled{opacity:.68;cursor:default}
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select::picker(select){
+    margin-block:5px;padding:4px;
+    color:var(--main);background:var(--select-surface);border:0;border-radius:12px;
+    box-shadow:0 6px 20px color-mix(in srgb,var(--main) 20%,transparent);
+  }
+  select::picker-icon{margin-inline-start:auto;padding-inline-start:8px;opacity:.75}
+  select option{padding:9px 10px;border-radius:8px}
+  select option:checked,select option:hover,select option:focus-visible{
+    background:color-mix(in srgb,var(--paper) 90%,var(--main));
+  }
+}
