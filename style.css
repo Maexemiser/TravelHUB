@@ -279,10 +279,10 @@ nav button[data-section=Freunde]{position:relative}
 .stat-year{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.875rem;font-weight:650}
 .stat-year select{width:auto;min-width:9rem;max-width:100%}
 
+:root{--field-surface:color-mix(in srgb,var(--paper) 73%,white)}
 select{
-  --select-surface:color-mix(in srgb,var(--paper) 73%,white);
   appearance:none;min-width:0;width:100%;min-height:44px;padding:9px 34px 9px 12px;
-  border:0;border-radius:12px;background:var(--select-surface);font-weight:550;
+  border:0;border-radius:12px;background:var(--field-surface);font-weight:550;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23374048' stroke-width='1.5'/%3E%3C/svg%3E");
   background-position:right 12px center;background-size:16px;background-repeat:no-repeat;
   box-shadow:none;text-shadow:none;
@@ -294,7 +294,7 @@ select:disabled{opacity:.68;cursor:default}
   select{padding-inline-end:12px;background-image:none}
   select::picker(select){
     margin-block:5px;padding:4px;
-    color:var(--main);background:var(--select-surface);border:0;border-radius:12px;
+    color:var(--main);background:var(--field-surface);border:0;border-radius:12px;
     box-shadow:none;text-shadow:none;
   }
   select::picker-icon{margin-inline-start:auto;padding-inline-start:8px;opacity:.75}
@@ -302,4 +302,9 @@ select:disabled{opacity:.68;cursor:default}
   select option:checked,select option:hover,select option:focus-visible{
     background:color-mix(in srgb,var(--paper) 90%,var(--main));
   }
+}
+
+#planner :is(.plan-matte-field,input[type=date],input[type=time],.location-stop input[type=text]){
+  appearance:none;border:0;border-radius:12px;padding:9px 12px;
+  background:var(--field-surface);box-shadow:none;text-shadow:none;
 }

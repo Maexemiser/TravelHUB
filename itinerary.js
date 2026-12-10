@@ -117,6 +117,7 @@ function addPlanStep(activity, phase) {
       for (const [key,label,type,placeholder] of fieldDefinitions(step.type.value)) {
         const {wrapper,input} = planField(label,type,previous ? inputValue(previous,key) : before.get(key));
         if (placeholder) input.placeholder = placeholder;
+        if (key === 'place' || key === 'price') input.classList.add('plan-matte-field');
         step.values.set(key,input);
         extraFields.append(wrapper);
       }
