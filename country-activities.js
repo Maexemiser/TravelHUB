@@ -34,7 +34,7 @@ function renderCountryActivityList(list, entries) {
     const name = document.createElement('strong');
     name.textContent = activity.name;
     const type = document.createElement('span');
-    type.textContent = activity.type;
+    type.textContent = activityTypeLabel(activity.type);
     button.append(name, type);
     button.onclick = () => showActivity(activity);
     item.append(button);

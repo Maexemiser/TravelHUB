@@ -78,7 +78,7 @@ function addPlanStep(activity, phase) {
   fields.className = 'plan-fields';
   const phaseField = selectField('Reiseabschnitt', vacationPhases.map(([label]) => [label,label]), activity?.phase || phase || 'Aktivität');
   const preset = vacationPhases.find(([label]) => label === phase)?.[1];
-  const typeField = selectField('Art der Aktivität', activities.map(([label]) => [label,label]), activity?.type || preset, 'Aktivität wählen');
+  const typeField = selectField('Art der Aktivität', activities.map(([label]) => [label,label]), activityTypeLabel(activity?.type) || preset, 'Aktivität wählen');
   typeField.input.required = true;
   typeField.input.disabled = Boolean(activity);
   if (activeMode === 'vacation' || activity?.phase) fields.append(phaseField.wrapper);

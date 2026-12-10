@@ -10,7 +10,7 @@ function completedEntries(includeDetails) {
     const data = {
       name: entry.name,
       country: entry.country,
-      type: entry.type,
+      type: activityTypeLabel(entry.type),
       date: /^\d{4}-\d{2}-\d{2}$/.test(entry.values?.date) ? entry.values.date : ''
     };
     if (includeDetails) {
@@ -33,7 +33,8 @@ function asDiaryEntry(entry) {
     bounds.x >= -100 && bounds.x <= 1100 && bounds.y >= -100 && bounds.y <= 576 &&
     bounds.width > 0 && bounds.width <= 1000 && bounds.height > 0 && bounds.height <= 600
       ? bounds : undefined;
-  return {...entry, type:activities.some(([type]) => type === entry.type) ? entry.type : 'Sonstige',
+  const type = activityTypeLabel(entry.type);
+  return {...entry, type:activities.some(([name]) => name === type) ? type : 'Sonstige',
     values, area, completed:true, sharedSummary:!entry.values};
 }
 
@@ -264,7 +265,7 @@ function renderFriendDiary(entries) {
     const date = entry.date ? new Date(entry.date + 'T00:00:00Z') : null;
     const formatted = date && Number.isFinite(date.valueOf())
       ? new Intl.DateTimeFormat('de',{dateStyle:'medium',timeZone:'UTC'}).format(date) : '';
-    meta.textContent = [entry.type, countryNames.get(entry.country) || entry.country, formatted].filter(Boolean).join(' · ');
+    meta.textContent = [activityTypeLabel(entry.type), countryNames.get(entry.country) || entry.country, formatted].filter(Boolean).join(' · ');
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'friend-activity-entry';

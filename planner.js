@@ -2,9 +2,10 @@ const activities = [
   ['Wandern', ['Route oder Gipfel', 'Distanz / Dauer']],
   ['Sport', ['Sportart', 'Ausrüstung / Buchung']],
   ['Sauna', ['Sauna / Anlage', 'Reservierung / Aufguss']],
-  ['Kneipe', ['Name der Kneipe', 'Reservierung']],
+  ['Kneipe/Bar', ['Name der Kneipe / Bar', 'Reservierung']],
   ['Aufenthalt', ['Unterkunft', 'Abreisedatum']],
   ['Ski/Snowboard', ['Skigebiet', 'Skipass / Ausrüstung']],
+  ['Besichtigungen', ['Besichtigungsziel', 'Eintritt / Führung']],
   ['Sightseeing', ['Sehenswürdigkeit', 'Ticket / Führung']],
   ['Roadtrip', ['Start und Ziel', 'Zwischenstopps']],
   ['Flug', ['Abflug- und Zielflughafen', 'Fluggesellschaft / Flugnummer']],
@@ -45,8 +46,12 @@ function readLocalActivities() {
   })));
 }
 
+function activityTypeLabel(type) {
+  return type === 'Kneipe' ? 'Kneipe/Bar' : type;
+}
+
 function fieldDefinitions(type) {
-  const [, extras] = activities.find(([name]) => name === type);
+  const [, extras] = activities.find(([name]) => name === activityTypeLabel(type));
   return [
     ['place', 'Ort', 'text'],
     ['date', 'Datum', 'date'],
@@ -139,7 +144,7 @@ function confirmDreamDeletion(activity) {
 }
 
 function activityMeta(activity) {
-  return [activity.type, countryNames.get(activity.country) || activity.country].join(' · ');
+  return [activityTypeLabel(activity.type), countryNames.get(activity.country) || activity.country].join(' · ');
 }
 
 function displayDate(value) {
