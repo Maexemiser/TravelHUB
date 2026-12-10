@@ -5,6 +5,12 @@ const activities = [
   ['Ski/Snowboard', ['Skigebiet', 'Skipass / Ausrüstung']],
   ['Sightseeing', ['Sehenswürdigkeit', 'Ticket / Führung']],
   ['Roadtrip', ['Start und Ziel', 'Zwischenstopps']],
+  ['Flug', ['Abflug- und Zielflughafen', 'Fluggesellschaft / Flugnummer']],
+  ['Kreuzfahrt', ['Schiff / Reederei', 'Route und Häfen']],
+  ['Fähre', ['Abfahrts- und Zielhafen', 'Reederei / Buchungsnummer']],
+  ['Zug', ['Start- und Zielbahnhof', 'Zugnummer / Sitzplatz']],
+  ['Fernbus', ['Abfahrts- und Zielhaltestelle', 'Anbieter / Liniennummer']],
+  ['Mietwagen', ['Abhol- und Rückgabestation', 'Anbieter / Buchungsnummer']],
   ['Sonstige', ['Aktivität', 'Details']]
 ];
 const storageKey = 'travelhub-activities';
