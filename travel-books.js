@@ -177,7 +177,7 @@ function refreshTravelBook() {
     const output = document.createElement('output');
     output.className = 'budget-summary';
     overview.append(output,vacationBudgetEditor(journey));
-    renderTravelBudget(output,prices,journey.budget,missing);
+    renderTravelBudget(output,prices,journey.budget,missing,true);
   }
   currentPage = Math.max(0,Math.min(currentPage,entries.length - 1));
   select('book-pagination').hidden = !entries.length;

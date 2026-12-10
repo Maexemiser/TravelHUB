@@ -54,7 +54,7 @@ async function convertTravelMoney(price,to) {
 }
 
 const budgetRenders = new WeakMap();
-async function renderTravelBudget(output,prices,budget,unreadable=0) {
+async function renderTravelBudget(output,prices,budget,unreadable=0,showBar=false) {
   const version = {};
   budgetRenders.set(output,version);
   const currency = homeCurrency;
@@ -70,8 +70,10 @@ async function renderTravelBudget(output,prices,budget,unreadable=0) {
   const label = (missing ? 'Erfasste Teilsumme' : 'Gesamtkosten')+' · '+(hasForeign ? 'ca. ' : '')+
     formatTravelMoney(total,currency)+target;
   let balance = '';
+  let remainingCents;
   if (!missing && limit?.status === 'fulfilled') {
     const cents = Math.round(limit.value*100) - Math.round(total*100);
+    remainingCents = cents;
     const difference = (hasForeign ? 'ca. ' : '')+formatTravelMoney(Math.abs(cents)/100,currency);
     balance = cents < 0 ? 'Budget um '+difference+' überschritten.'
       : cents > 0 ? 'Noch '+difference+' übrig.' : 'Budget genau ausgeschöpft.';
@@ -82,6 +84,21 @@ async function renderTravelBudget(output,prices,budget,unreadable=0) {
     balance
   ].filter(Boolean).join(' ');
   output.textContent = label+(message ? ' · '+message : '');
+  if (showBar && remainingCents !== undefined) {
+    const budgetCents = Math.round(limit.value*100);
+    const usedCents = Math.round(total*100);
+    const percent = budgetCents ? usedCents/budgetCents*100 : usedCents ? 100 : 0;
+    const bar = document.createElement('progress');
+    bar.className = 'budget-progress';
+    bar.classList.toggle('budget-over',remainingCents < 0);
+    bar.max = 100;
+    bar.value = Math.min(100,percent);
+    bar.setAttribute('aria-label','Verbrauchtes Urlaubsbudget');
+    bar.setAttribute('aria-valuetext',budgetCents
+      ? new Intl.NumberFormat('de',{maximumFractionDigits:1}).format(percent)+' % verbraucht. '+balance
+      : balance);
+    output.append(bar);
+  }
 }
 
 function showPriceConversion(output,price) {

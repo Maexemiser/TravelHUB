@@ -337,3 +337,12 @@ dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
 .budget-editor label{display:grid;gap:4px;width:min(100%,300px)}
 .budget-editor p{margin:0}
 .budget-editor p:empty{display:none}
+.budget-progress{
+  --budget-fill:var(--main);
+  appearance:none;display:block;width:100%;height:8px;margin-top:8px;
+  border:0;border-radius:8px;background:var(--paper);overflow:hidden;
+}
+.budget-progress.budget-over{--budget-fill:#bb2635}
+.budget-progress::-webkit-progress-bar{background:var(--paper)}
+.budget-progress::-webkit-progress-value{background:var(--budget-fill);border-radius:8px}
+.budget-progress::-moz-progress-bar{background:var(--budget-fill);border-radius:8px}
