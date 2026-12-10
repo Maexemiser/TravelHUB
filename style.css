@@ -306,6 +306,13 @@ select:disabled{opacity:.68;cursor:default}
   }
 }
 
-nav button,.country-picker,.profile-launch,.statistics-launch{
+nav button,.country-picker,.profile-launch,.statistics-launch,
+dialog :is(.close,.theme-button,.choice,.secondary,.danger,.plan-entry,.avatar-choice,.dream-menu summary),
+#country-list button,#friend-country-results button,#friend-map-counts button,
+.activity-list li,.social-list li,#friend-search-result:not(:empty){
   background:var(--field-surface);border:0;box-shadow:none;text-shadow:none;
+}
+
+dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
+  background:color-mix(in srgb,var(--paper) 86%,var(--main));
 }
