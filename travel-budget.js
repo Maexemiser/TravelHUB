@@ -69,10 +69,17 @@ async function renderTravelBudget(output,prices,budget,unreadable=0) {
   const target = limit?.status === 'fulfilled' ? ' / '+formatTravelMoney(limit.value,currency) : '';
   const label = (missing ? 'Erfasste Teilsumme' : 'Gesamtkosten')+' · '+(hasForeign ? 'ca. ' : '')+
     formatTravelMoney(total,currency)+target;
+  let balance = '';
+  if (!missing && limit?.status === 'fulfilled') {
+    const cents = Math.round(limit.value*100) - Math.round(total*100);
+    const difference = (hasForeign ? 'ca. ' : '')+formatTravelMoney(Math.abs(cents)/100,currency);
+    balance = cents < 0 ? 'Budget um '+difference+' überschritten.'
+      : cents > 0 ? 'Noch '+difference+' übrig.' : 'Budget genau ausgeschöpft.';
+  }
   const message = [
     missing ? missing+' Preis'+(missing === 1 ? ' fehlt in der Summe.' : 'e fehlen in der Summe.') : '',
     limit?.status === 'rejected' ? 'Das Budget konnte nicht umgerechnet werden.' : '',
-    !missing && limit?.status === 'fulfilled' && total > limit.value ? 'Budget überschritten.' : ''
+    balance
   ].filter(Boolean).join(' ');
   output.textContent = label+(message ? ' · '+message : '');
 }
