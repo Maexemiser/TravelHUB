@@ -1,5 +1,7 @@
 const activities = [
   ['Wandern', ['Route oder Gipfel', 'Distanz / Dauer']],
+  ['Sport', ['Sportart', 'Ausrüstung / Buchung']],
+  ['Sauna', ['Sauna / Anlage', 'Reservierung / Aufguss']],
   ['Kneipe', ['Name der Kneipe', 'Reservierung']],
   ['Aufenthalt', ['Unterkunft', 'Abreisedatum']],
   ['Ski/Snowboard', ['Skigebiet', 'Skipass / Ausrüstung']],
