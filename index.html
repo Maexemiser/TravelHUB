@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=17">
 <script src="map-places.js?v=13" defer></script>
 <script src="map-geometry.js" defer></script>
 <script src="app.js?v=15" defer></script>
@@ -17,6 +17,7 @@
 <script src="account-workspace.js" defer></script>
 <script src="planner.js?v=16" defer></script>
 <script src="travel-books.js?v=10" defer></script>
+<script src="statistics.js?v=17" defer></script>
 <script src="plan-locations.js?v=15" defer></script>
 <script src="itinerary.js?v=16" defer></script>
 <script src="country-activities.js?v=16" defer></script>
@@ -27,10 +28,15 @@
 <body>
 <header><div class="shell bar">
 <a class="brand" href="#" aria-label="TravelHUB, Startseite"><img src="icon.png" alt="" width="44" height="44">Travel<span>HUB</span></a>
+<div class="header-actions">
+<button type="button" id="statistics-button" class="statistics-launch" aria-haspopup="dialog" aria-controls="statistics">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-5m7 5V9m7 10V4"/></svg>
+Statistik
+</button>
 <button type="button" class="profile-launch" id="account-button" aria-label="Profil öffnen" aria-haspopup="dialog">
 <span class="avatar-art" id="header-avatar" aria-hidden="true">🧭</span>
 </button>
-</div></header>
+</div></div></header>
 <main class="shell">
 <section class="intro"><p>Meine Reise-Bucketlist</p><h1>Die Welt entdecken.</h1></section>
 <section class="atlas" aria-labelledby="map-title">
@@ -47,6 +53,12 @@
 <footer class="map-sources">Karten- und Ortsdaten <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html" target="_blank" rel="noopener">U.S. Census Bureau</a> · <a href="https://agenciadenoticias.ibge.gov.br/media/com_mediaibge/arquivos/8383bdedce5a6d972e60dd32671e533a.pdf" target="_blank" rel="noopener">IBGE</a> · <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo</a> · Routing <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM/FOSSGIS</a> mit <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkenden</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Karte korrigieren</a></footer>
 </main>
 
+<dialog id="statistics" aria-labelledby="statistics-title">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<h2 id="statistics-title">Reisestatistik</h2>
+<p id="statistics-status" role="status"></p>
+<div id="statistics-content"></div>
+</dialog>
 <dialog id="section"><form method="dialog"><button class="close" aria-label="Schließen">×</button></form><h2 id="section-title" tabindex="-1"></h2><p id="section-copy"></p><button type="button" class="secondary" id="new-travel-book" hidden>Reisebuch erstellen</button><div id="activity-list"></div></dialog>
 <dialog id="countries" aria-labelledby="countries-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>

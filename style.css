@@ -255,3 +255,24 @@ nav button[data-section=Freunde]{position:relative}
 .stop-drop-before{box-shadow:0 -3px 0 var(--main)}
 .stop-drop-after{box-shadow:0 3px 0 var(--main)}
 .stop-announcement{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.header-actions{display:flex;align-items:center;gap:8px}
+.statistics-launch{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid currentColor;border-radius:14px;background:transparent;font-weight:700;font-size:.875rem}
+.statistics-launch:hover{background:color-mix(in srgb,var(--main) 9%,var(--paper))}
+.statistics-launch svg{width:18px;height:18px}
+#statistics{max-width:min(780px,100% - 24px);max-height:88dvh}
+#statistics-title{font:400 clamp(1.65rem,5vw,2.4rem)/1.15 Georgia,serif}
+#statistics-status,.stat-coverage{font-size:.875rem;margin:6px 0 14px}
+#statistics-content{clear:both}
+.stat-overview,.stat-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stat-tile,.stat-panel{border:1px solid color-mix(in srgb,var(--main) 23%,transparent);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--paper) 85%,white)}
+.stat-tile dt{font-size:.8rem;font-weight:650}
+.stat-tile dd{font-size:clamp(1.1rem,3vw,1.65rem);font-weight:750;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.stat-panel h3{margin:0 0 8px;font-size:1rem}
+.stat-panel p,.stat-panel li{font-size:.82rem}
+.stat-panel ul{list-style:none;padding:0;margin:0}
+.stat-panel li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;margin:8px 0}
+.stat-bar{height:3px;grid-column:1/-1;background:color-mix(in srgb,var(--main) 12%,transparent);border-radius:4px;overflow:hidden}
+.stat-bar::before{content:"";display:block;width:var(--share);height:100%;background:var(--main)}
+@media(max-width:600px){.stat-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-panels{grid-template-columns:1fr}}
+@media(max-width:360px){.statistics-launch{padding-inline:7px}.statistics-launch svg{display:none}}
