@@ -4,6 +4,8 @@ function attachMapZoom(container,svg,onZoom = () => {}) {
   let factor = 1;
   let drag;
   let suppressClick = false;
+  let touchDrag;
+  let pinch;
   const toolbar = document.createElement('div');
   toolbar.className = 'map-zoom';
   toolbar.setAttribute('role','group');
@@ -48,6 +50,7 @@ function attachMapZoom(container,svg,onZoom = () => {}) {
     zoom(factor*(event.deltaY<0?1.2:1/1.2),(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height);
   },{passive:false});
   svg.addEventListener('pointerdown',event => {
+    if (event.pointerType === 'touch') return;
     suppressClick = false;
     if (factor === 1 || event.button !== 0 || drag) return;
     drag = {id:event.pointerId,x:event.clientX,y:event.clientY,left:view.x,top:view.y};
@@ -64,7 +67,54 @@ function attachMapZoom(container,svg,onZoom = () => {}) {
   for (const event of ['pointerup','pointercancel','lostpointercapture','pointerleave']) {
     svg.addEventListener(event,e => {if (drag?.id === e.pointerId) drag=undefined;});
   }
-  svg.addEventListener('click',event => {
+  function touchPosition(touches) {
+    const [first,second] = touches;
+    const box = svg.getBoundingClientRect();
+    const x = second ? (first.clientX+second.clientX)/2 : first.clientX;
+    const y = second ? (first.clientY+second.clientY)/2 : first.clientY;
+    return {
+      x:(x-box.left)/box.width,
+      y:(y-box.top)/box.height,
+      distance:second ? Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY) : 0
+    };
+  }
+  container.addEventListener('touchstart',event => {
+    if (event.target.closest('.map-zoom')) return;
+    if (event.touches.length === 1) {
+      suppressClick = false;
+      if (factor > 1) {
+        const {x,y} = touchPosition(event.touches);
+        touchDrag = {x,y,left:view.x,top:view.y};
+      }
+    } else if (event.touches.length === 2) {
+      event.preventDefault();
+      touchDrag = undefined;
+      suppressClick = true;
+      const {x,y,distance} = touchPosition(event.touches);
+      pinch = {distance:Math.max(distance,1),factor,x:view.x+x*view.width,y:view.y+y*view.height};
+    }
+  },{passive:false});
+  container.addEventListener('touchmove',event => {
+    if (pinch && event.touches.length >= 2) {
+      event.preventDefault();
+      const {x,y,distance} = touchPosition(event.touches);
+      factor = Math.min(6,Math.max(1,pinch.factor*distance/pinch.distance));
+      update(pinch.x-x*base.width/factor,pinch.y-y*base.height/factor);
+    } else if (touchDrag && event.touches.length === 1) {
+      const {x,y} = touchPosition(event.touches);
+      if (!suppressClick && Math.hypot(x-touchDrag.x,y-touchDrag.y)<.008) return;
+      event.preventDefault();
+      suppressClick = true;
+      update(touchDrag.left-(x-touchDrag.x)*view.width,touchDrag.top-(y-touchDrag.y)*view.height);
+    }
+  },{passive:false});
+  function endTouch() {
+    pinch = touchDrag = undefined;
+  }
+  container.addEventListener('touchend',endTouch);
+  container.addEventListener('touchcancel',endTouch);
+  container.addEventListener('click',event => {
+    if (event.target.closest('.map-zoom')) return;
     if (suppressClick) event.stopImmediatePropagation();
     suppressClick = false;
   },true);

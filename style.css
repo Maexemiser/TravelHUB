@@ -322,5 +322,7 @@ dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
 .map-zoom{position:absolute;z-index:2;right:8px;top:8px;display:grid;gap:4px}
 .map-zoom button{width:42px;height:42px;border:0;border-radius:10px;background:var(--field-surface);color:var(--main);font-size:1.2rem;font-weight:700;box-shadow:none}
 .map-zoom button:disabled{opacity:.55;cursor:default}
-.map-zoomed svg{touch-action:none;cursor:grab}
+#map,#friend-world-map{touch-action:pan-y}
+#map.map-zoomed,#friend-world-map.map-zoomed{touch-action:none}
+.map-zoomed svg{cursor:grab}
 .map-zoomed svg .country{cursor:grab}
