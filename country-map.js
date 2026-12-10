@@ -16,6 +16,7 @@ function createCountryMap(country, aspect, activityPoints = []) {
   const world = select('map').querySelector('svg');
   if (!path || !world) return;
   const svg = world.cloneNode(true);
+  svg.removeAttribute('preserveAspectRatio');
   for (const selected of svg.querySelectorAll('.selected')) selected.classList.remove('selected');
   const focus = path.cloneNode(true);
   focus.classList.add('selected');

@@ -276,6 +276,7 @@ function renderFriendDiary(entries) {
   const world = document.querySelector('#map svg');
   if (world) {
     const svg = world.cloneNode(true);
+    svg.removeAttribute('preserveAspectRatio');
     for (const path of svg.querySelectorAll('.country')) {
       path.classList.remove('selected');
       path.onclick = () => openCountry(path.dataset.country);

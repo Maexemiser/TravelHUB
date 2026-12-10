@@ -9,14 +9,14 @@ header{border-bottom:1px solid color-mix(in srgb,var(--main) 15%,transparent)}
 button{color:inherit;font:inherit;cursor:pointer}
 .theme-button,.close{display:grid;place-items:center;width:48px;height:48px;background:white;border:1px solid #0002;border-radius:50%}
 .swatch{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--main) 50%,var(--accent) 50%);display:inline-block}
-.intro{padding:clamp(22px,4vw,47px) 0 22px}
-.intro p{margin:0 0 4px;font-size:.86rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
-h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.35rem,6.6vw,5.25rem);line-height:1;margin:0;letter-spacing:-.06em}
+.intro{padding:clamp(12px,2.1vw,25px) 0 12px}
+.intro p{margin:0 0 3px;font-size:.74rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(1.95rem,4.6vw,3.8rem);line-height:1;margin:0;letter-spacing:-.06em}
 .atlas{border-radius:26px;background:var(--main);color:white;overflow:hidden;position:relative}
 .map-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 22px 4px}
 h2{font-size:1.15rem;margin:0}
 .map-window{overflow:auto;scrollbar-color:var(--accent) var(--main);padding:0 12px 10px}
-#map svg{width:100%;display:block;max-height:clamp(260px,49vh,495px)}
+#map svg{width:100%;display:block;aspect-ratio:1000/555;min-height:180px;max-height:590px}
 .country{fill:color-mix(in srgb,var(--main) 56%,white);stroke:var(--main);stroke-width:.7;cursor:pointer;vector-effect:non-scaling-stroke}
 #map .country:hover,.country.selected{fill:var(--accent)}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 max(22px,env(safe-area-inset-bottom))}
@@ -249,3 +249,9 @@ nav button[data-section=Freunde]{position:relative}
 .road-summary li,.road-summary p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:5px 0}
 .road-summary li span:last-child,.road-summary p strong:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .road-summary p{margin:4px 0 0;border-top:1px solid currentColor}
+
+.stop-drag-handle{grid-column:1/-1;justify-self:start;cursor:grab;touch-action:none;user-select:none;min-height:44px}
+.stop-dragging{opacity:.62}
+.stop-drop-before{box-shadow:0 -3px 0 var(--main)}
+.stop-drop-after{box-shadow:0 3px 0 var(--main)}
+.stop-announcement{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

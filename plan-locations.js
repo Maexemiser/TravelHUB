@@ -29,6 +29,77 @@ function createLocationEditor(step, activity) {
   const isRoadtrip = () => step.type.value === 'Roadtrip';
   const filledRows = () => [primary,...stops].filter(row => row?.input.value.trim());
   let primary;
+  let drag;
+  const reorderStatus = document.createElement('span');
+  reorderStatus.className = 'stop-announcement';
+  reorderStatus.setAttribute('role','status');
+
+  function moveStop(stop,index) {
+    const from = stops.indexOf(stop);
+    if (from === index || index < 0 || index >= stops.length) return;
+    stops.splice(from,1);
+    stops.splice(index,0,stop);
+    stopList.insertBefore(stop.row,stops[index+1]?.row ?? null);
+    stop.handle.focus({preventScroll:true});
+    reorderStatus.textContent = (stop.input.value.trim() || 'Stopp') + ' auf Position ' + (index+1) + '.';
+    render();
+  }
+
+  function showDropTarget(event,stop) {
+    const target = stops.find(({row}) => {
+      const bounds = row.getBoundingClientRect();
+      return event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+    });
+    drag.target?.row.classList.remove('stop-drop-before','stop-drop-after');
+    drag.target = target === stop ? undefined : target;
+    if (!drag.target) return;
+    const bounds = drag.target.row.getBoundingClientRect();
+    drag.after = event.clientY >= (bounds.top+bounds.bottom)/2;
+    drag.target.row.classList.add(drag.after ? 'stop-drop-after' : 'stop-drop-before');
+  }
+
+  function configureReorder(stop) {
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'stop-drag-handle secondary';
+    handle.title = 'Ziehen oder mit Pfeil nach oben und unten verschieben';
+    handle.textContent = '↕ Verschieben';
+    handle.onkeydown = event => {
+      const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+      if (!delta) return;
+      event.preventDefault();
+      moveStop(stop,stops.indexOf(stop)+delta);
+    };
+    handle.onpointerdown = event => {
+      if (event.button !== 0 || drag) return;
+      handle.setPointerCapture(event.pointerId);
+      drag = {pointer:event.pointerId};
+      stop.row.classList.add('stop-dragging');
+    };
+    handle.onpointermove = event => {
+      if (drag?.pointer !== event.pointerId) return;
+      const dialog = stopList.closest('dialog');
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientY < bounds.top+46) dialog.scrollTop -= 14;
+      else if (event.clientY > bounds.bottom-46) dialog.scrollTop += 14;
+      showDropTarget(event,stop);
+    };
+    function finish(event,drop) {
+      if (drag?.pointer !== event.pointerId) return;
+      const {target,after} = drag;
+      drag = undefined;
+      stop.row.classList.remove('stop-dragging');
+      if (!target) return;
+      target.row.classList.remove('stop-drop-before','stop-drop-after');
+      if (!drop) return;
+      const insertion = stops.indexOf(target)+(after ? 1 : 0);
+      moveStop(stop,insertion-(stops.indexOf(stop)<insertion ? 1 : 0));
+    }
+    handle.onpointerup = event => finish(event,true);
+    handle.onlostpointercapture = event => finish(event,false);
+    stop.handle = handle;
+  }
+
 
   function locations() {
     return [primary,...stops].filter(row => row?.point).map(row => row.point);
@@ -37,6 +108,10 @@ function createLocationEditor(step, activity) {
   function render() {
     const points = locations();
     const driving = isRoadtrip();
+    stops.forEach((stop,index) => {
+      stop.handle.hidden = !driving || stops.length < 2;
+      stop.handle.setAttribute('aria-label','Stopp '+(index+1)+' verschieben');
+    });
     connectLabel.data = driving ? 'Stopps über Straßen verbinden' : 'Stopps mit einer Linie verbinden';
     const key = driving && connect.checked && points.length >= 2 && points.length === filledRows().length
       ? roadRouteKey(points) : undefined;
@@ -158,6 +233,7 @@ function createLocationEditor(step, activity) {
     const place = planField('Weiterer Ort','text',initial?.text || initial?.name);
     const location = locationRow(place.input,country.input,initial?.point);
     location.row = row;
+    configureReorder(location);
     location.countryInput = country.input;
     country.input.onchange = location.search;
     const remove = planAction('Stopp entfernen',() => {
@@ -166,14 +242,14 @@ function createLocationEditor(step, activity) {
       render();
     });
     location.feedback.classList.add('full-field');
-    row.append(country.wrapper,place.wrapper,location.feedback,remove);
+    row.append(location.handle,country.wrapper,place.wrapper,location.feedback,remove);
     stops.push(location);
     stopList.append(row);
     render();
   }
 
   actions.append(planAction('Weiteren Ort hinzufügen',() => addStop()),connectField);
-  block.append(actions,stopList,status,preview,summary);
+  block.append(actions,stopList,reorderStatus,status,preview,summary);
   const old = activity?.locations || [];
   const main = old.find(entry => entry.primary);
   for (const entry of old.filter(entry => !entry.primary)) addStop(entry);
@@ -189,7 +265,11 @@ function createLocationEditor(step, activity) {
     async resolve() {
       await Promise.all([primary,...stops].map(row => row?.search()));
       render();
-      if (requestedKey) await pendingRoute;
+      while (requestedKey && pendingRoute) {
+        const request = pendingRoute;
+        await request;
+        if (request === pendingRoute) break;
+      }
     },
     data() {
       return {

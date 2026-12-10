@@ -127,6 +127,7 @@ async function createMap() {
   });
   const svg = document.createElementNS(svgns, 'svg');
   svg.setAttribute('viewBox','0 0 1000 476');
+  svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('aria-hidden','true');
   let selectedPath;
   for (const country of world.objects.countries.geometries) {
