@@ -237,8 +237,9 @@ itineraryForm.addEventListener('submit', event => {
       completed:editedActivity?.completed ?? false
     }));
     if (editedActivity) {
-      if (!entries.some(entry => entry.id === editedActivity.id && entry.completed === editedActivity.completed)) {
-        planStatus.textContent = 'Dieser Eintrag wurde inzwischen geändert oder gelöscht.';
+      const latest = entries.find(entry => entry.id === editedActivity.id);
+      if (!latest || !accountWorkspace.sameRecord(latest,editedActivity)) {
+        planStatus.textContent = 'Dieser Eintrag wurde inzwischen geändert oder gelöscht. Öffne ihn erneut, um die aktuelle Version zu bearbeiten.';
         return;
       }
       entries = entries.map(entry => entry.id === editedActivity.id ? updates[0] : entry);

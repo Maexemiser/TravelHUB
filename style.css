@@ -215,3 +215,6 @@ nav button[data-section=Freunde]{position:relative}
 .notes-label{display:grid;gap:6px;margin-top:12px}
 .notes-label textarea{resize:vertical;min-height:95px;width:100%;font:inherit;color:inherit;padding:8px;border-radius:8px;border:1px solid #0005}
 .saved-notes{white-space:pre-wrap;overflow-wrap:anywhere}
+#workspace-sync{margin-block:16px;padding:12px;border:1px solid #0003;border-radius:12px}
+#workspace-sync h3{margin:0 0 8px}
+#workspace-sync-status{margin:0}

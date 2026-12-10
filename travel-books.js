@@ -6,6 +6,10 @@ let currentPage = 0;
 let editBook;
 
 function readTravelBooks() {
+  return accountWorkspace.read('book') ?? readLocalTravelBooks();
+}
+
+function readLocalTravelBooks() {
   const saved = JSON.parse(localStorage.getItem(travelBookKey) || '[]');
   return Array.isArray(saved) ? saved : [];
 }
@@ -217,6 +221,11 @@ function openBookEditor(book) {
   bookEditor.showModal();
 }
 
+document.addEventListener('travelhub:workspace-change', () => {
+  if (bookDialog.open && !select('activity-detail').open && !bookEditor.open) refreshTravelBook();
+  if (select('section').open && !bookDialog.open) showActivityList(select('section-title').textContent);
+});
+
 select('new-travel-book').onclick = () => openBookEditor();
 select('book-form').addEventListener('submit',event => {
   event.preventDefault();
@@ -229,12 +238,17 @@ select('book-form').addEventListener('submit',event => {
     const completed = new Set(readActivities().filter(entry => entry.completed).map(entry => entry.id));
     const entries = [...select('book-options').querySelectorAll('input:checked')].map(input => input.value).filter(id => completed.has(id));
     const id = editBook?.id || crypto.randomUUID();
-    const books = readTravelBooks().map(book => ({...book, entries:book.entries.filter(entry => !entries.includes(entry))}));
+    const existing = readTravelBooks();
+    if (editBook && !accountWorkspace.sameRecord(existing.find(book => book.id === id),editBook)) {
+      select('book-status').textContent = 'Dieses Buch wurde inzwischen geändert. Öffne es erneut, um die aktuelle Version zu bearbeiten.';
+      return;
+    }
+    const books = existing.map(book => ({...book, entries:book.entries.filter(entry => !entries.includes(entry))}));
     const updated = {id,title,entries};
     const before = books.findIndex(book => book.id === id);
     if (before < 0) books.push(updated);
     else books[before] = updated;
-    localStorage.setItem(travelBookKey, JSON.stringify(books));
+    if (!accountWorkspace.write('book',books)) localStorage.setItem(travelBookKey, JSON.stringify(books));
     bookEditor.close();
     showActivityList(diaryTab);
     openTravelBook({kind:'book',id});

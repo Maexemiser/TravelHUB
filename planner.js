@@ -21,11 +21,15 @@ const completion = select('complete-activity');
 let openedActivity;
 
 function persistActivities(entries) {
-  localStorage.setItem(storageKey, JSON.stringify(entries));
+  if (!accountWorkspace.write('activity',entries)) localStorage.setItem(storageKey, JSON.stringify(entries));
   document.dispatchEvent(new Event('travelhub:diary-change'));
 }
 
 function readActivities() {
+  return accountWorkspace.read('activity') ?? readLocalActivities();
+}
+
+function readLocalActivities() {
   const saved = localStorage.getItem(storageKey);
   if (saved !== null) return JSON.parse(saved);
   const oldPlans = JSON.parse(localStorage.getItem('travelhub-plans') || '[]');

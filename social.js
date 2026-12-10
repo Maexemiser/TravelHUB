@@ -154,6 +154,7 @@ byId('sign-out').onclick = async () => {
   const button = byId('sign-out');
   button.disabled = true;
   try {
+    await accountWorkspace.sync();
     const {error} = await client.auth.signOut({scope:'local'});
     if (error) throw error;
     setSignup(false);
@@ -177,11 +178,13 @@ async function loadAccount(session) {
     if (version !== accountVersion) return;
     const nextUserId = session?.user?.id;
     if (userId !== nextUserId) {
+      diaries.accountChanged(undefined);
       friendEntries = [];
       profile = undefined;
       profileRecord = undefined;
     }
     userId = nextUserId;
+    accountWorkspace.connect(client,userId);
     profileLoadFailed = false;
     listVersion++;
     if (userId) {
