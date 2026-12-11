@@ -346,3 +346,14 @@ dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
 .budget-progress::-webkit-progress-bar{background:var(--paper)}
 .budget-progress::-webkit-progress-value{background:var(--budget-fill);border-radius:8px}
 .budget-progress::-moz-progress-bar{background:var(--budget-fill);border-radius:8px}
+
+.map-options{padding:0 22px 4px}
+.visited-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:650;cursor:pointer}
+.visited-toggle input[type=checkbox]{appearance:none;display:grid;align-items:center;width:40px;height:24px;padding:3px;border:0;border-radius:20px;background:var(--field-surface);cursor:pointer}
+.visited-toggle input::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--main)}
+.visited-toggle input:checked{background:var(--visited)}
+.visited-toggle input:checked::before{transform:translateX(16px)}
+.visited-toggle input:focus-visible{outline-color:var(--field-surface)}
+#map .country.visited{fill:var(--visited)}
+#map .country.visited:is(.selected,:hover){stroke:var(--main);stroke-width:1.6}
+@media(max-width:500px){.map-options{padding-inline:14px}}

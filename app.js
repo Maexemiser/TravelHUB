@@ -10,6 +10,10 @@ const palettes = [
   ['alpen', 'Alpenglühen', 'Schiefer, Rosa, Gletscherblau', '#394560', '#f4afa6', '#dae3f0'],
   ['dolomiten', 'Dolomiten', 'Basalt, Lärche, Kalkstein', '#3e4745', '#e5b467', '#e2e4d9']
 ];
+const visitedColors = {
+  atlantik:'#ef8aa2', abend:'#87e0b7', wald:'#ed98c7', ocean:'#ffa589',
+  terracotta:'#80dfce', wueste:'#83ded5', tanne:'#f096b2', alpen:'#91e1b8', dolomiten:'#b9adfa'
+};
 function setTheme(key) {
   const [id, , , main, accent, paper] = palettes.find(([id]) => id === key) || palettes[0];
   const root = document.documentElement;
@@ -17,6 +21,7 @@ function setTheme(key) {
   root.style.setProperty('--main', main);
   root.style.setProperty('--accent', accent);
   root.style.setProperty('--paper', paper);
+  root.style.setProperty('--visited', visitedColors[id]);
   document.querySelector('meta[name=theme-color]').content = main;
   for (const button of select('choices').children) {
     button.setAttribute('aria-pressed', button.dataset.theme === id);
@@ -78,6 +83,34 @@ document.querySelectorAll('nav button').forEach((button, index) => {
 const countryNames = new Map();
 const countryRegions = new Map();
 const countryPaths = new Map();
+const visitedToggle = select('show-visited');
+try {visitedToggle.checked = localStorage.getItem('travelhub-show-visited') === 'true';} catch {}
+
+function updateVisitedCountries() {
+  const visited = new Set();
+  if (visitedToggle.checked) {
+    try {
+      for (const activity of readActivities()) {
+        if (!activity.completed) continue;
+        const places = [activity.country,activity.originCountry,
+          ...(activity.locations || []).map(stop => stop.point?.country || stop.country)];
+        for (const id of places.filter(Boolean)) visited.add(countryRegions.get(id) || id);
+      }
+    } catch { /* Leave the map usable if the diary cannot be read. */ }
+  }
+  for (const [id,path] of countryPaths) {
+    path.classList.toggle('visited',visited.has(countryRegions.get(id) || id));
+  }
+}
+
+visitedToggle.addEventListener('change',() => {
+  try {localStorage.setItem('travelhub-show-visited',String(visitedToggle.checked));} catch {}
+  updateVisitedCountries();
+});
+for (const event of ['travelhub:diary-change','travelhub:map-ready']) {
+  document.addEventListener(event,updateVisitedCountries);
+}
+
 const countryList = select('country-list');
 const countrySearch = select('country-search');
 const countryMessage = select('country-message');
