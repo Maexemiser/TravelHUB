@@ -86,10 +86,29 @@ const countryPaths = new Map();
 const visitedToggle = select('show-visited');
 try {visitedToggle.checked = localStorage.getItem('travelhub-show-visited') === 'true';} catch {}
 
+const manualVisitsKey = 'travelhub-manual-visits';
+
+function readLocalVisits() {
+  const visits = JSON.parse(localStorage.getItem(manualVisitsKey) || '[]');
+  return Array.isArray(visits) ? visits : [];
+}
+
+function readManualVisits() {
+  return accountWorkspace.read('visit') ?? readLocalVisits();
+}
+
+function setManualVisit(id,visited) {
+  const visits = readManualVisits().filter(visit => visit.id !== id);
+  if (visited) visits.push({id});
+  if (!accountWorkspace.write('visit',visits)) localStorage.setItem(manualVisitsKey,JSON.stringify(visits));
+  updateVisitedCountries();
+}
+
 function updateVisitedCountries() {
   const visited = new Set();
   if (visitedToggle.checked) {
     try {
+      for (const visit of readManualVisits()) visited.add(visit.id);
       for (const activity of readActivities()) {
         if (!activity.completed) continue;
         const places = [activity.country,activity.originCountry,

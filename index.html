@@ -9,20 +9,20 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 <script src="map-places.js?v=13" defer></script>
 <script src="map-geometry.js" defer></script>
 <script src="map-zoom.js?v=28" defer></script>
-<script src="app.js?v=33" defer></script>
+<script src="app.js?v=35" defer></script>
 <script src="country-map.js?v=15" defer></script>
-<script src="account-workspace.js" defer></script>
+<script src="account-workspace.js?v=35" defer></script>
 <script src="travel-budget.js?v=32" defer></script>
 <script src="planner.js?v=29" defer></script>
 <script src="travel-books.js?v=32" defer></script>
 <script src="statistics.js?v=18" defer></script>
 <script src="plan-locations.js?v=15" defer></script>
 <script src="itinerary.js?v=29" defer></script>
-<script src="country-activities.js?v=16" defer></script>
+<script src="country-activities.js?v=35" defer></script>
 <script src="supabase-client.js" defer></script>
 <script type="module" src="social.js?v=29"></script>
 <title>TravelHUB</title>
@@ -207,6 +207,8 @@ Statistik
 <dialog id="country-activities" aria-labelledby="country-activities-title">
 <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
 <h2 id="country-activities-title"></h2>
+<button type="button" class="secondary" id="country-visit-toggle" hidden>Als besucht markieren</button>
+<p id="country-visit-status" role="status"></p>
 <div id="country-activity-map"></div>
 <p id="country-city-list"></p>
 <p id="country-activity-status" role="status"></p>

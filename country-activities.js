@@ -49,6 +49,29 @@ function openCountryActivities(country, sharedEntries) {
   const pinTitle = select('pin-activities-title');
   const unmarkedSection = select('unmarked-activities');
   select('country-activities-title').textContent = countryNames.get(country);
+  const visit = select('country-visit-toggle');
+  const visitStatus = select('country-visit-status');
+  const id = countryRegions.get(country) || country;
+  visit.hidden = sharedEntries !== undefined;
+  visitStatus.textContent = '';
+  if (!visit.hidden) {
+    function refreshVisit() {
+      const marked = readManualVisits().some(entry => entry.id === id);
+      visit.textContent = marked ? 'Besuchsmarkierung entfernen' : 'Als besucht markieren';
+      visit.setAttribute('aria-pressed',String(marked));
+    }
+    try {refreshVisit();} catch {visit.hidden = true;}
+    visit.onclick = () => {
+      try {
+        const marked = visit.getAttribute('aria-pressed') === 'true';
+        setManualVisit(id,!marked);
+        refreshVisit();
+        visitStatus.textContent = marked ? 'Manuelle Markierung entfernt.' : 'Als besucht markiert.';
+      } catch {
+        visitStatus.textContent = 'Die Besuchsmarkierung konnte nicht gespeichert werden.';
+      }
+    };
+  }
   mapContainer.replaceChildren();
   const cityList = select('country-city-list');
   cityList.textContent = '';

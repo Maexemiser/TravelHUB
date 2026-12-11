@@ -357,3 +357,7 @@ dialog :is(.choice,.avatar-choice)[aria-pressed=true]{
 #map .country.visited{fill:var(--visited)}
 #map .country.visited:is(.selected,:hover){stroke:var(--main);stroke-width:1.6}
 @media(max-width:500px){.map-heading{gap:7px}.visited-toggle{gap:5px;font-size:.75rem;line-height:1.15}.visited-toggle span{max-width:57px}.country-picker{padding-inline:8px}}
+#country-visit-toggle{margin-top:8px;min-height:44px}
+#country-visit-toggle[aria-pressed=true]{background:color-mix(in srgb,var(--paper) 60%,var(--visited))}
+#country-visit-status{margin:5px 0;font-size:.875rem}
+#country-visit-status:empty{display:none}

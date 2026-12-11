@@ -65,9 +65,14 @@ const accountWorkspace = (() => {
   }
 
   function importOnConnect(current) {
-    if (localStorage.getItem(marker)) return;
+    const importedOwner = localStorage.getItem(marker);
+    if (importedOwner && importedOwner !== current.owner) return;
+    const visits = readLocalVisits();
+    if (importedOwner && !visits.length) return;
     const state = stateFor(current.owner);
-    for (const [kind,entries] of [['activity',readLocalActivities()],['book',readLocalTravelBooks()]]) {
+    const groups = importedOwner ? [] : [['activity',readLocalActivities()],['book',readLocalTravelBooks()]];
+    groups.push(['visit',visits]);
+    for (const [kind,entries] of groups) {
       for (const data of entries) {
         const record = {kind,id:data.id,data:clean(data),expected:null,token:crypto.randomUUID()};
         if (!state.pending[key(record)] && !state.server[key(record)]) state.pending[key(record)] = record;
@@ -75,6 +80,7 @@ const accountWorkspace = (() => {
     }
     save(current,state);
     localStorage.setItem(marker,current.owner);
+    if (visits.length) localStorage.removeItem(manualVisitsKey);
   }
 
   function render(message = '') {
